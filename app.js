@@ -1,0 +1,755 @@
+"use strict";
+/* Islam — static web version (GitHub Pages). Same data sources as the Android app.
+   Religious content: Ahl al-Sunnah wal-Jama'ah sources only, no Isra'iliyyat. */
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("islam."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("islam."+k,JSON.stringify(v))}catch(e){}}};
+const S={lang:store.get("lang","ar"),theme:store.get("theme",0),loc:store.get("loc",{cc:"EG",country:"مصر",state:"القاهرة",lat:30.0444,lng:31.2357,tz:"Africa/Cairo"}),
+ reciter:store.get("reciter",0),muezzin:store.get("muezzin","adhan"),adhanOn:store.get("adhanOn",true),seq:store.get("seq",true),repeat:store.get("repeat",0),
+ page:store.get("page",1),bookmark:store.get("bookmark",0),transLang:store.get("transLang","en.sahih")};
+const save=()=>{for(const k of["lang","theme","loc","reciter","muezzin","adhanOn","seq","repeat","page","bookmark","transLang"])store.set(k,S[k])};
+
+/* ---------- i18n (13 UI languages; religious texts stay in documented Arabic) ---------- */
+const LANGS=[["ar","العربية","rtl"],["en","English","ltr"],["fr","Français","ltr"],["ur","اردو","rtl"],["id","Bahasa Indonesia","ltr"],["tr","Türkçe","ltr"],["es","Español","ltr"],["de","Deutsch","ltr"],["bn","বাংলা","ltr"],["ru","Русский","ltr"],["zh","中文","ltr"],["hi","हिन्दी","ltr"],["ms","Bahasa Melayu","ltr"]];
+const KEYS=["home","quran","adhkar","prayer","hadith","live","misbaha","tafsir","translation","stories","downloads","sources","settings","nextPrayer","morning","evening","continueReading","themes","chooseTheme","back","search","play","pause","stop","next","prev","reciter","chooseReciter","downloadAll","deleteAll","selectAll","delete","confirmDelete","confirmDelete2","cancel","yes","surah","page","juz","bookmark","goPage","index","quality","auto","recommended","notInStream","mute","audioOnly","sleep","fullscreen","retry","watchYoutube","makkah","madinah","country","state","muezzin","adhanSound","language","about","all","sahihOnly","hasanUp","source","grade","virtue","reset","target","count","todayDone","prayerAdhkar","allChapters","sequential","repeat","elapsed","remaining","download","downloaded","listen","tafsirOf","meaningOf","saved","loading","error","noResults","chooseCountry","chooseState","preview","currentTheme","interface","fajr","sunrise","dhuhr","asr","maghrib","isha"];
+const AR={home:"الرئيسية",quran:"القرآن",adhkar:"الأذكار",prayer:"الصلاة",hadith:"الحديث",live:"البث المباشر",misbaha:"المسبحة",tafsir:"التفسير",translation:"الترجمة",stories:"القصص",downloads:"التنزيلات",sources:"المصادر",settings:"الإعدادات",nextPrayer:"الصلاة القادمة",morning:"أذكار الصباح",evening:"أذكار المساء",continueReading:"متابعة القراءة",themes:"الواجهات",chooseTheme:"اختيار من 30 واجهة مختلفة",back:"رجوع",search:"بحث…",play:"تشغيل",pause:"إيقاف مؤقت",stop:"إيقاف",next:"التالي",prev:"السابق",reciter:"القارئ",chooseReciter:"اختر القارئ",downloadAll:"تحميل كل سور القارئ",deleteAll:"مسح الكل",selectAll:"تحديد الكل",delete:"مسح",confirmDelete:"متأكد من المسح؟",confirmDelete2:"تأكيد أخير: المسح نهائي ولا يمكن التراجع",cancel:"إلغاء",yes:"نعم، امسح",surah:"سورة",page:"الصفحة",juz:"الجزء",bookmark:"علامة مرجعية",goPage:"اذهب لصفحة",index:"الفهرس",quality:"الجودة",auto:"تلقائي",recommended:"موصى به",notInStream:"غير متاحة في البث الرسمي",mute:"كتم",audioOnly:"صوت فقط",sleep:"مؤقت النوم",fullscreen:"ملء الشاشة",retry:"إعادة المحاولة",watchYoutube:"المشاهدة على يوتيوب الرسمي",makkah:"مكة المكرمة",madinah:"المدينة المنورة",country:"البلد",state:"المحافظة / الولاية / الإمارة",muezzin:"المؤذن",adhanSound:"صوت الأذان",language:"لغة الواجهة",about:"عن البرنامج",all:"الكل",sahihOnly:"الصحيح فقط",hasanUp:"الحسن فأعلى",source:"المصدر",grade:"الدرجة",virtue:"الفضل",reset:"تصفير",target:"الهدف",count:"العدد",todayDone:"أُنجز اليوم",prayerAdhkar:"أذكار الصلاة",allChapters:"كل أبواب حصن المسلم",sequential:"متتالي",repeat:"تكرار",elapsed:"المنقضي",remaining:"المتبقي",download:"تحميل",downloaded:"تم التحميل",listen:"استماع",tafsirOf:"تفسير الآية",meaningOf:"ترجمة المعنى",saved:"تم الحفظ",loading:"جارٍ التحميل…",error:"حدث خطأ، حاول مرة أخرى",noResults:"لا توجد نتائج",chooseCountry:"اختر البلد",chooseState:"اختر المحافظة",preview:"سماع",currentTheme:"الواجهة الحالية",interface:"الواجهة",fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
+const TR={
+en:["Home","Quran","Adhkar","Prayer","Hadith","Live","Misbaha","Tafsir","Translation","Stories","Downloads","Sources","Settings","Next prayer","Morning adhkar","Evening adhkar","Continue reading","Interfaces","Choose from 30 interfaces","Back","Search…","Play","Pause","Stop","Next","Previous","Reciter","Choose reciter","Download all surahs","Delete all","Select all","Delete","Delete for sure?","Final confirmation: deletion is permanent","Cancel","Yes, delete","Surah","Page","Juz","Bookmark","Go to page","Index","Quality","Auto","Recommended","Not available in the official stream","Mute","Audio only","Sleep timer","Fullscreen","Retry","Watch on official YouTube","Makkah","Madinah","Country","State / Province","Muezzin","Adhan sound","Interface language","About","All","Sahih only","Hasan and above","Source","Grade","Virtue","Reset","Target","Count","Done today","Prayer adhkar","All Hisn al-Muslim chapters","Sequential","Repeat","Elapsed","Remaining","Download","Downloaded","Listen","Ayah tafsir","Meaning translation","Saved","Loading…","An error occurred, try again","No results","Choose country","Choose state","Preview","Current interface","Interface","Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"],
+fr:["Accueil","Coran","Adhkar","Prière","Hadith","Direct","Misbaha","Tafsir","Traduction","Histoires","Téléchargements","Sources","Réglages","Prochaine prière","Adhkar du matin","Adhkar du soir","Continuer la lecture","Interfaces","Choisir parmi 30 interfaces","Retour","Rechercher…","Lire","Pause","Arrêter","Suivant","Précédent","Récitateur","Choisir le récitateur","Tout télécharger","Tout supprimer","Tout sélectionner","Supprimer","Supprimer vraiment ?","Confirmation finale : suppression définitive","Annuler","Oui, supprimer","Sourate","Page","Juz","Signet","Aller à la page","Index","Qualité","Auto","Recommandé","Non disponible dans le flux officiel","Muet","Audio seul","Minuterie","Plein écran","Réessayer","YouTube officiel","La Mecque","Médine","Pays","État / Province","Muezzin","Son de l'adhan","Langue","À propos","Tout","Sahih seulement","Hasan et plus","Source","Degré","Mérite","Réinitialiser","Objectif","Compteur","Fait aujourd'hui","Adhkar de la prière","Tous les chapitres","Enchaîné","Répéter","Écoulé","Restant","Télécharger","Téléchargé","Écouter","Tafsir du verset","Sens traduit","Enregistré","Chargement…","Erreur, réessayez","Aucun résultat","Choisir le pays","Choisir l'état","Écouter","Interface actuelle","Interface","Fajr","Lever du soleil","Dhuhr","Asr","Maghrib","Isha"],
+ur:["ہوم","قرآن","اذکار","نماز","حدیث","براہ راست","تسبیح","تفسیر","ترجمہ","قصے","ڈاؤن لوڈز","مصادر","ترتیبات","اگلی نماز","صبح کے اذکار","شام کے اذکار","تلاوت جاری رکھیں","انٹرفیس","30 انٹرفیس میں سے منتخب کریں","واپس","تلاش…","چلائیں","روکیں","بند کریں","اگلا","پچھلا","قاری","قاری منتخب کریں","تمام سورتیں ڈاؤن لوڈ کریں","سب حذف کریں","سب منتخب کریں","حذف کریں","کیا واقعی حذف کریں؟","آخری تصدیق: حذف مستقل ہے","منسوخ","ہاں، حذف کریں","سورت","صفحہ","پارہ","نشان","صفحے پر جائیں","فہرست","معیار","خودکار","تجویز کردہ","سرکاری نشریات میں دستیاب نہیں","خاموش","صرف آواز","نیند ٹائمر","فل اسکرین","دوبارہ کوشش","سرکاری یوٹیوب","مکہ مکرمہ","مدینہ منورہ","ملک","صوبہ / ریاست","مؤذن","اذان کی آواز","زبان","تعارف","سب","صرف صحیح","حسن اور اوپر","مصدر","درجہ","فضیلت","ری سیٹ","ہدف","گنتی","آج مکمل","نماز کے اذکار","حصن المسلم کے تمام ابواب","مسلسل","دہرائیں","گزرا ہوا","باقی","ڈاؤن لوڈ","ڈاؤن لوڈ ہو گیا","سنیں","آیت کی تفسیر","معنی کا ترجمہ","محفوظ ہو گیا","لوڈ ہو رہا ہے…","خرابی، دوبارہ کوشش کریں","کوئی نتیجہ نہیں","ملک منتخب کریں","صوبہ منتخب کریں","سنیں","موجودہ انٹرفیس","انٹرفیس","فجر","طلوع آفتاب","ظہر","عصر","مغرب","عشاء"],
+id:["Beranda","Quran","Zikir","Salat","Hadis","Siaran Langsung","Tasbih","Tafsir","Terjemahan","Kisah","Unduhan","Sumber","Pengaturan","Salat berikutnya","Zikir pagi","Zikir petang","Lanjutkan membaca","Antarmuka","Pilih dari 30 antarmuka","Kembali","Cari…","Putar","Jeda","Berhenti","Berikutnya","Sebelumnya","Qari","Pilih qari","Unduh semua surah","Hapus semua","Pilih semua","Hapus","Yakin hapus?","Konfirmasi akhir: penghapusan permanen","Batal","Ya, hapus","Surah","Halaman","Juz","Penanda","Ke halaman","Indeks","Kualitas","Otomatis","Disarankan","Tidak tersedia di siaran resmi","Bisukan","Audio saja","Timer tidur","Layar penuh","Coba lagi","YouTube resmi","Makkah","Madinah","Negara","Provinsi / Negara bagian","Muazin","Suara azan","Bahasa","Tentang","Semua","Sahih saja","Hasan ke atas","Sumber","Derajat","Keutamaan","Atur ulang","Target","Hitungan","Selesai hari ini","Zikir salat","Semua bab Hisnul Muslim","Berurutan","Ulangi","Berlalu","Tersisa","Unduh","Terunduh","Dengarkan","Tafsir ayat","Terjemahan makna","Tersimpan","Memuat…","Terjadi kesalahan, coba lagi","Tidak ada hasil","Pilih negara","Pilih provinsi","Dengar","Antarmuka saat ini","Antarmuka","Subuh","Terbit","Zuhur","Asar","Magrib","Isya"],
+tr:["Ana Sayfa","Kur'an","Zikirler","Namaz","Hadis","Canlı Yayın","Tesbih","Tefsir","Çeviri","Kıssalar","İndirilenler","Kaynaklar","Ayarlar","Sonraki namaz","Sabah zikirleri","Akşam zikirleri","Okumaya devam et","Arayüzler","30 arayüzden seç","Geri","Ara…","Oynat","Duraklat","Durdur","Sonraki","Önceki","Okuyucu","Okuyucu seç","Tüm sureleri indir","Tümünü sil","Tümünü seç","Sil","Silmek istiyor musunuz?","Son onay: silme kalıcıdır","İptal","Evet, sil","Sure","Sayfa","Cüz","Yer işareti","Sayfaya git","Fihrist","Kalite","Otomatik","Önerilen","Resmi yayında yok","Sessiz","Sadece ses","Uyku zamanlayıcı","Tam ekran","Tekrar dene","Resmi YouTube","Mekke","Medine","Ülke","İl / Eyalet","Müezzin","Ezan sesi","Dil","Hakkında","Tümü","Sadece sahih","Hasen ve üzeri","Kaynak","Derece","Fazilet","Sıfırla","Hedef","Sayaç","Bugün tamamlandı","Namaz zikirleri","Hisnü'l-Müslim'in tüm bölümleri","Ardışık","Tekrar","Geçen","Kalan","İndir","İndirildi","Dinle","Ayet tefsiri","Meâl çevirisi","Kaydedildi","Yükleniyor…","Hata oluştu, tekrar deneyin","Sonuç yok","Ülke seç","İl seç","Dinle","Geçerli arayüz","Arayüz","İmsak","Güneş","Öğle","İkindi","Akşam","Yatsı"],
+es:["Inicio","Corán","Adhkar","Oración","Hadiz","En vivo","Misbaha","Tafsir","Traducción","Historias","Descargas","Fuentes","Ajustes","Próxima oración","Adhkar de la mañana","Adhkar de la tarde","Seguir leyendo","Interfaces","Elige entre 30 interfaces","Atrás","Buscar…","Reproducir","Pausa","Detener","Siguiente","Anterior","Recitador","Elegir recitador","Descargar todas las suras","Borrar todo","Seleccionar todo","Borrar","¿Borrar seguro?","Confirmación final: borrado permanente","Cancelar","Sí, borrar","Sura","Página","Yuz","Marcador","Ir a la página","Índice","Calidad","Automática","Recomendada","No disponible en la emisión oficial","Silencio","Solo audio","Temporizador","Pantalla completa","Reintentar","YouTube oficial","La Meca","Medina","País","Estado / Provincia","Almuédano","Sonido del adhan","Idioma","Acerca de","Todo","Solo sahih","Hasan o superior","Fuente","Grado","Virtud","Reiniciar","Meta","Cuenta","Hecho hoy","Adhkar de la oración","Todos los capítulos","Continuo","Repetir","Transcurrido","Restante","Descargar","Descargado","Escuchar","Tafsir del versículo","Traducción del sentido","Guardado","Cargando…","Error, inténtalo de nuevo","Sin resultados","Elegir país","Elegir estado","Escuchar","Interfaz actual","Interfaz","Fajr","Amanecer","Dhuhr","Asr","Magrib","Isha"],
+de:["Start","Koran","Adhkar","Gebet","Hadith","Live","Misbaha","Tafsir","Übersetzung","Geschichten","Downloads","Quellen","Einstellungen","Nächstes Gebet","Morgen-Adhkar","Abend-Adhkar","Weiterlesen","Oberflächen","Aus 30 Oberflächen wählen","Zurück","Suchen…","Abspielen","Pause","Stopp","Weiter","Zurück","Rezitator","Rezitator wählen","Alle Suren laden","Alle löschen","Alle auswählen","Löschen","Wirklich löschen?","Letzte Bestätigung: Löschen ist endgültig","Abbrechen","Ja, löschen","Sure","Seite","Dschuz","Lesezeichen","Zu Seite","Index","Qualität","Automatisch","Empfohlen","Im offiziellen Stream nicht verfügbar","Stumm","Nur Audio","Schlaftimer","Vollbild","Erneut versuchen","Offizielles YouTube","Mekka","Medina","Land","Bundesland / Provinz","Muezzin","Adhan-Ton","Sprache","Über","Alle","Nur sahih","Hasan und höher","Quelle","Grad","Vorzug","Zurücksetzen","Ziel","Zähler","Heute erledigt","Gebets-Adhkar","Alle Kapitel von Hisn al-Muslim","Fortlaufend","Wiederholen","Vergangen","Verbleibend","Herunterladen","Heruntergeladen","Anhören","Vers-Tafsir","Bedeutungsübersetzung","Gespeichert","Lädt…","Fehler, bitte erneut versuchen","Keine Ergebnisse","Land wählen","Provinz wählen","Anhören","Aktuelle Oberfläche","Oberfläche","Fadschr","Sonnenaufgang","Dhuhr","Asr","Maghrib","Ischa"],
+bn:["হোম","কুরআন","আযকার","নামাজ","হাদিস","লাইভ","তাসবিহ","তাফসির","অনুবাদ","কাহিনি","ডাউনলোড","উৎস","সেটিংস","পরবর্তী নামাজ","সকালের আযকার","সন্ধ্যার আযকার","পড়া চালিয়ে যান","ইন্টারফেস","৩০টি ইন্টারফেস থেকে বেছে নিন","ফিরুন","খুঁজুন…","চালান","বিরতি","বন্ধ","পরবর্তী","আগের","ক্বারী","ক্বারী বেছে নিন","সব সূরা ডাউনলোড","সব মুছুন","সব নির্বাচন","মুছুন","নিশ্চিত মুছবেন?","চূড়ান্ত নিশ্চিতকরণ: মুছে ফেলা স্থায়ী","বাতিল","হ্যাঁ, মুছুন","সূরা","পৃষ্ঠা","পারা","বুকমার্ক","পৃষ্ঠায় যান","সূচি","মান","স্বয়ংক্রিয়","প্রস্তাবিত","অফিসিয়াল সম্প্রচারে নেই","নীরব","শুধু অডিও","স্লিপ টাইমার","ফুলস্ক্রিন","আবার চেষ্টা","অফিসিয়াল ইউটিউব","মক্কা","মদিনা","দেশ","রাজ্য / প্রদেশ","মুয়াজ্জিন","আযানের শব্দ","ভাষা","সম্পর্কে","সব","শুধু সহিহ","হাসান ও তার ঊর্ধ্বে","উৎস","মান","ফজিলত","রিসেট","লক্ষ্য","গণনা","আজ সম্পন্ন","নামাজের আযকার","হিসনুল মুসলিমের সব অধ্যায়","ধারাবাহিক","পুনরাবৃত্তি","অতিবাহিত","বাকি","ডাউনলোড","ডাউনলোড হয়েছে","শুনুন","আয়াতের তাফসির","অর্থের অনুবাদ","সংরক্ষিত","লোড হচ্ছে…","ত্রুটি, আবার চেষ্টা করুন","কোনো ফলাফল নেই","দেশ বেছে নিন","রাজ্য বেছে নিন","শুনুন","বর্তমান ইন্টারফেস","ইন্টারফেস","ফজর","সূর্যোদয়","যোহর","আসর","মাগরিব","ইশা"],
+ru:["Главная","Коран","Азкары","Намаз","Хадисы","Прямой эфир","Мисбаха","Тафсир","Перевод","Истории","Загрузки","Источники","Настройки","Следующий намаз","Утренние азкары","Вечерние азкары","Продолжить чтение","Интерфейсы","Выбрать из 30 интерфейсов","Назад","Поиск…","Играть","Пауза","Стоп","Далее","Назад","Чтец","Выбрать чтеца","Скачать все суры","Удалить всё","Выбрать всё","Удалить","Точно удалить?","Последнее подтверждение: удаление навсегда","Отмена","Да, удалить","Сура","Страница","Джуз","Закладка","К странице","Оглавление","Качество","Авто","Рекомендуется","Нет в официальном эфире","Без звука","Только аудио","Таймер сна","Во весь экран","Повторить","Официальный YouTube","Мекка","Медина","Страна","Область / штат","Муэдзин","Звук азана","Язык","О программе","Все","Только сахих","Хасан и выше","Источник","Степень","Достоинство","Сброс","Цель","Счёт","Сделано сегодня","Азкары намаза","Все главы Хисн аль-Муслим","Подряд","Повтор","Прошло","Осталось","Скачать","Скачано","Слушать","Тафсир аята","Перевод смысла","Сохранено","Загрузка…","Ошибка, попробуйте снова","Нет результатов","Выбрать страну","Выбрать область","Слушать","Текущий интерфейс","Интерфейс","Фаджр","Восход","Зухр","Аср","Магриб","Иша"],
+zh:["主页","古兰经","赞词","礼拜","圣训","直播","念珠","经注","译文","故事","下载","来源","设置","下一次礼拜","晨间赞词","晚间赞词","继续阅读","界面","从30种界面中选择","返回","搜索…","播放","暂停","停止","下一个","上一个","诵读者","选择诵读者","下载全部章节","全部删除","全选","删除","确定删除吗？","最后确认：删除不可恢复","取消","是，删除","章","页","卷","书签","转到页","目录","画质","自动","推荐","官方直播中不可用","静音","仅音频","睡眠定时","全屏","重试","官方YouTube","麦加","麦地那","国家","省 / 州","宣礼员","宣礼声","语言","关于","全部","仅可靠圣训","良好及以上","来源","等级","功德","重置","目标","计数","今日完成","礼拜赞词","《穆斯林的堡垒》全部章节","连续播放","重复","已播放","剩余","下载","已下载","收听","节文经注","意义译文","已保存","加载中…","出错，请重试","无结果","选择国家","选择省份","试听","当前界面","界面","晨礼","日出","晌礼","晡礼","昏礼","宵礼"],
+hi:["होम","क़ुरआन","अज़कार","नमाज़","हदीस","लाइव","तस्बीह","तफ़सीर","अनुवाद","क़िस्से","डाउनलोड","स्रोत","सेटिंग्स","अगली नमाज़","सुबह के अज़कार","शाम के अज़कार","पढ़ना जारी रखें","इंटरफ़ेस","30 इंटरफ़ेस में से चुनें","वापस","खोजें…","चलाएँ","रोकें","बंद करें","अगला","पिछला","क़ारी","क़ारी चुनें","सभी सूरह डाउनलोड करें","सब हटाएँ","सब चुनें","हटाएँ","क्या सचमुच हटाएँ?","अंतिम पुष्टि: हटाना स्थायी है","रद्द करें","हाँ, हटाएँ","सूरह","पृष्ठ","पारा","बुकमार्क","पृष्ठ पर जाएँ","सूची","गुणवत्ता","स्वचालित","अनुशंसित","आधिकारिक प्रसारण में उपलब्ध नहीं","मौन","केवल ऑडियो","स्लीप टाइमर","फ़ुलस्क्रीन","फिर कोशिश करें","आधिकारिक YouTube","मक्का","मदीना","देश","राज्य / प्रांत","मुअज़्ज़िन","अज़ान की आवाज़","भाषा","परिचय","सभी","केवल सहीह","हसन और ऊपर","स्रोत","दर्जा","फ़ज़ीलत","रीसेट","लक्ष्य","गिनती","आज पूरा","नमाज़ के अज़कार","हिस्नुल मुस्लिम के सभी अध्याय","लगातार","दोहराएँ","बीता हुआ","शेष","डाउनलोड","डाउनलोड हो गया","सुनें","आयत की तफ़सीर","अर्थ का अनुवाद","सहेजा गया","लोड हो रहा है…","त्रुटि, फिर कोशिश करें","कोई परिणाम नहीं","देश चुनें","राज्य चुनें","सुनें","वर्तमान इंटरफ़ेस","इंटरफ़ेस","फ़ज्र","सूर्योदय","ज़ुहर","अस्र","मग़रिब","इशा"],
+ms:["Laman Utama","Al-Quran","Zikir","Solat","Hadis","Siaran Langsung","Tasbih","Tafsir","Terjemahan","Kisah","Muat Turun","Sumber","Tetapan","Solat seterusnya","Zikir pagi","Zikir petang","Teruskan membaca","Antara Muka","Pilih daripada 30 antara muka","Kembali","Cari…","Main","Jeda","Berhenti","Seterusnya","Sebelumnya","Qari","Pilih qari","Muat turun semua surah","Padam semua","Pilih semua","Padam","Pasti padam?","Pengesahan akhir: pemadaman kekal","Batal","Ya, padam","Surah","Halaman","Juzuk","Penanda buku","Ke halaman","Indeks","Kualiti","Auto","Disyorkan","Tidak tersedia dalam siaran rasmi","Senyap","Audio sahaja","Pemasa tidur","Skrin penuh","Cuba lagi","YouTube rasmi","Makkah","Madinah","Negara","Negeri / Wilayah","Muazin","Bunyi azan","Bahasa","Perihal","Semua","Sahih sahaja","Hasan ke atas","Sumber","Darjat","Kelebihan","Set semula","Sasaran","Kiraan","Siap hari ini","Zikir solat","Semua bab Hisnul Muslim","Berturutan","Ulang","Berlalu","Baki","Muat turun","Dimuat turun","Dengar","Tafsir ayat","Terjemahan makna","Disimpan","Memuatkan…","Ralat, cuba lagi","Tiada hasil","Pilih negara","Pilih negeri","Dengar","Antara muka semasa","Antara muka","Subuh","Terbit matahari","Zohor","Asar","Maghrib","Isyak"]};
+const L=k=>{if(S.lang==="ar")return AR[k]||k;const a=TR[S.lang];const i=KEYS.indexOf(k);return(a&&a[i])||AR[k]||k};
+const PRAYERS=["fajr","sunrise","dhuhr","asr","maghrib","isha"];
+
+/* ---------- data loading (same bundled data as the Android app) ---------- */
+const cache={};
+async function fetchText(path){const r=await fetch(path);if(!r.ok)throw new Error(path+" "+r.status);
+ if(path.endsWith(".gz")){const ds=new DecompressionStream("gzip");return await new Response(r.body.pipeThrough(ds)).text()}
+ return await r.text()}
+async function data(path){if(!cache[path])cache[path]=(async()=>{const t=await fetchText("data/"+path);return path.includes(".json")?JSON.parse(t):t})();return cache[path]}
+
+/* ---------- prayer calculation (ported from the app's PrayerCalc) ---------- */
+const METHODS={EG:[19.5,17.5,0,1],SA:[18.5,18.5,90,1],AE:[18.2,18.2,0,1],KW:[18,17.5,0,1],QA:[18,18,90,1],BH:[18,18,0,1],OM:[18,18,0,1],TR:[18,17,0,2],PK:[18,18,0,2],IN:[18,18,0,2],BD:[18,18,0,2],AF:[18,18,0,2],ID:[20,18,0,1],MY:[20,18,0,1],SG:[20,18,0,1],BN:[20,18,0,1],US:[15,15,0,1],CA:[15,15,0,1],FR:[12,12,0,1]};
+const fixA=a=>a-360*Math.floor(a/360),fixH=a=>a-24*Math.floor(a/24),dtr=d=>d*Math.PI/180,rtd=r=>r*180/Math.PI;
+function julian(y,m,d){if(m<=2){y--;m+=12}const a=Math.floor(y/100),b=2-a+Math.floor(a/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+b-1524.5}
+function sunPos(jd){const d=jd-2451545,g=fixA(357.529+0.98560028*d),q=fixA(280.459+0.98564736*d),l=fixA(q+1.915*Math.sin(dtr(g))+0.020*Math.sin(dtr(2*g))),e=23.439-0.00000036*d;
+ const ra=fixH(rtd(Math.atan2(Math.cos(dtr(e))*Math.sin(dtr(l)),Math.cos(dtr(l))))/15);return[rtd(Math.asin(Math.sin(dtr(e))*Math.sin(dtr(l)))),q/15-ra]}
+function tzOffsetHours(tz,date){try{const p=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(date);
+ const o={};for(const x of p)o[x.type]=+x.value;const asUTC=Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute,o.second);return(asUTC-date.getTime())/3600000}catch(e){return -date.getTimezoneOffset()/60}}
+function zonedNow(tz){try{const p=new Intl.DateTimeFormat("en-CA",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date());
+ const o={};for(const x of p)o[x.type]=+x.value;return{y:o.year,m:o.month,d:o.day,mins:(o.hour%24)*60+o.minute,secs:o.second,dateStr:o.year+"-"+String(o.month).padStart(2,"0")+"-"+String(o.day).padStart(2,"0")}}catch(e){const n=new Date();return{y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate(),mins:n.getHours()*60+n.getMinutes(),secs:n.getSeconds(),dateStr:n.toISOString().slice(0,10)}}}
+function prayerTimes(y,m,d,loc){const[fajrA,ishaA,ishaMin,asrF]=METHODS[loc.cc]||[18,17,0,1];const jd=julian(y,m,d)-loc.lng/(15*24);
+ const midDay=t=>fixH(12-sunPos(jd+t/24)[1]);
+ const angleTime=(ang,t,ccw)=>{const[decl,eqt]=sunPos(jd+t/24),noon=fixH(12-eqt);
+  let cosv=(-Math.sin(dtr(ang))-Math.sin(dtr(decl))*Math.sin(dtr(loc.lat)))/(Math.cos(dtr(decl))*Math.cos(dtr(loc.lat)));
+  cosv=Math.max(-1,Math.min(1,cosv));const v=rtd(Math.acos(cosv))/15;return ccw?noon-v:noon+v};
+ const asrTime=t=>{const decl=sunPos(jd+t/24)[0];return angleTime(-rtd(Math.atan(1/(asrF+Math.tan(dtr(Math.abs(loc.lat-decl)))))),t,false)};
+ let t=[5,6,12,13,18,18];
+ for(let i=0;i<2;i++)t=[angleTime(fajrA,t[0],true),angleTime(0.833,t[1],true),midDay(t[2]),asrTime(t[3]),angleTime(0.833,t[4],false),angleTime(ishaA,t[5],false)];
+ const tzH=tzOffsetHours(loc.tz,new Date(Date.UTC(y,m-1,d,12)));
+ const out=t.map(v=>((Math.round(fixH(v+tzH-loc.lng/15)*60)%1440)+1440)%1440);
+ if(ishaMin>0)out[5]=(out[4]+ishaMin)%1440;return out}
+const fmtTime=mins=>{let h=Math.floor(mins/60),m=mins%60;const suf=h<12?(S.lang==="ar"?"ص":"AM"):(S.lang==="ar"?"م":"PM");h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+suf};
+function nextPrayer(){const z=zonedNow(S.loc.tz),times=prayerTimes(z.y,z.m,z.d,S.loc);
+ for(let i=0;i<6;i++)if(times[i]>z.mins)return{idx:i,mins:times[i],times,z,remain:(times[i]-z.mins)*60-z.secs};
+ const tm=new Date(Date.UTC(z.y,z.m-1,z.d+1)),tt=prayerTimes(tm.getUTCFullYear(),tm.getUTCMonth()+1,tm.getUTCDate(),S.loc);
+ return{idx:0,mins:tt[0],times,z,remain:(1440-z.mins+tt[0])*60-z.secs}}
+const fmtCountdown=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")};
+const fmtDur=s=>{if(!isFinite(s))s=0;s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")};
+
+/* ---------- themes / icons / navigation ---------- */
+let THEMES=[];
+async function loadThemes(){THEMES=await data("themes.json");applyTheme()}
+function applyTheme(){const t=THEMES[S.theme];if(!t)return;const r=document.documentElement.style;
+ for(const k of["bg1","bg2","inner","primary","deep","accent","accentLight","card","ink","muted","soft","line","heading"])r.setProperty("--"+k,t[k])}
+const ICONS={
+ home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+ quran:'<path d="M12 5c-2-1.6-5-2-8-2v16c3 0 6 .4 8 2 2-1.6 5-2 8-2V3c-3 0-6 .4-8 2zm0 14V5"/>',
+ adhkar:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/>',
+ prayer:'<path d="M12 3c3 3 5 5.5 5 9H7c0-3.5 2-6 5-9zM5 21v-6h14v6M3 21h18M12 3V2"/>',
+ hadith:'<path d="M5 4h13v16H5zM5 4v16M9 8h6M9 12h6"/>',
+ live:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',
+ misbaha:'<circle cx="12" cy="12" r="8" stroke-dasharray="3.5 3"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/>',
+ tafsir:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/>',
+ translation:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ stories:'<path d="M12 21c-4-3-8-6.5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 4.5-4 8-8 11z"/>',
+ downloads:'<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/>',
+ sources:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/>',
+ settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
+const SECTIONS=[["quran"],["adhkar"],["prayer"],["hadith"],["live"],["misbaha"],["tafsir"],["translation"],["stories"],["downloads"],["sources"],["settings"]];
+let stack=[{view:"home"}],timers=[];
+function clearTimers(){timers.forEach(clearInterval);timers=[]}
+function every(ms,fn){timers.push(setInterval(fn,ms))}
+function go(view,params={},replace=false){if(replace)stack[stack.length-1]={view,params};else stack.push({view,params});
+ history.pushState({i:stack.length},"");render()}
+function back(){if(stack.length>1){stack.pop();render()}}
+window.addEventListener("popstate",()=>{if(!$("#modal").hidden){closeModal();return}if(stack.length>1){stack.pop();render()}});
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
+function modal(html){$("#modalCard").innerHTML=html;$("#modal").hidden=false}
+function closeModal(){$("#modal").hidden=true}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+$("#backBtn").onclick=()=>history.back();
+$("#themeBtn").onclick=()=>go("themes");
+async function confirmTwice(title){return new Promise(res=>{modal(`<h3>${esc(title)}</h3><p class="muted">${L("confirmDelete")}</p>
+ <div class="chiprow"><button class="btn danger" id="c1">${L("delete")}</button><button class="btn ghost" id="c0">${L("cancel")}</button></div>`);
+ $("#c0").onclick=()=>{closeModal();res(false)};
+ $("#c1").onclick=()=>{modal(`<h3>${esc(title)}</h3><p class="muted">${L("confirmDelete2")}</p>
+  <div class="chiprow"><button class="btn danger" id="c2">${L("yes")}</button><button class="btn ghost" id="c3">${L("cancel")}</button></div>`);
+  $("#c3").onclick=()=>{closeModal();res(false)};$("#c2").onclick=()=>{closeModal();res(true)}}})}
+const DOCK=[["home"],["quran"],["live"],["adhkar"],["settings"]];
+function renderDock(){const cur=stack[stack.length-1].view;const dock=$("#dock");
+ dock.innerHTML=`<div class="bar"><svg class="bump" viewBox="0 0 92 30"><path d="M0 30 C22 30 26 4 46 4 C66 4 70 30 92 30 Z" fill="rgba(255,255,255,.66)"/></svg>
+ <div class="items">${DOCK.map(([v])=>`<button data-v="${v}" class="${cur===v?"active":""}">${icon(v)}<span>${L(v)}</span></button>`).join("")}</div></div>`;
+ const idx=Math.max(0,DOCK.findIndex(([v])=>v===cur));const bump=dock.querySelector(".bump");
+ const rtl=document.dir==="rtl";const pos=rtl?DOCK.length-1-idx:idx;
+ bump.style.left=`calc(${(pos+0.5)*20}% - 46px)`;
+ dock.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==="home"){stack=[{view:"home"}];history.pushState({},"");render()}else go(v)})}
+function setTitle(t){$("#topTitle").textContent=t;$("#backBtn").hidden=stack.length<=1}
+function loading(v){v.innerHTML=`<div class="empty">${L("loading")}</div>`}
+function fail(v){v.innerHTML=`<div class="card"><h3>${L("error")}</h3><button class="btn" onclick="render()">${L("retry")}</button></div>`}
+
+/* ---------- home: operating system inside the app ---------- */
+function viewHome(v){document.body.classList.add("home");setTitle("إسلام");
+ const np=nextPrayer();
+ v.innerHTML=`
+ <div class="clock"><div class="time" id="clockTime"></div><div class="date" id="clockDate"></div>
+ <div class="loc">${esc(S.loc.state)}، ${esc(S.loc.country)}</div></div>
+ <button class="widget" id="wPrayer"><h3>${L("nextPrayer")}</h3>
+  <div class="big">${L(PRAYERS[np.idx])} · ${fmtTime(np.mins)}</div>
+  <div class="count" id="wCount"></div>
+  <div class="prayrow">${np.times.map((t,i)=>`<div class="${i===np.idx?"next":""}">${L(PRAYERS[i])}<b>${fmtTime(t)}</b></div>`).join("")}</div></button>
+ <div class="wrow">
+  <button class="widget" id="wMorning"><h3>${L("morning")}</h3><div class="big">☀</div></button>
+  <button class="widget" id="wEvening"><h3>${L("evening")}</h3><div class="big">☾</div></button>
+ </div>
+ <button class="widget" id="wRead"><h3>${L("continueReading")}</h3><div class="big">${L("page")} ${S.page} / 604</div></button>
+ <div class="grid">${SECTIONS.map(([s])=>`<button class="appicon" data-s="${s}"><span class="tile">${icon(s)}</span>${L(s)}</button>`).join("")}</div>
+ <button class="themechip" id="wTheme">◐ ${L("currentTheme")}: ${esc(THEMES[S.theme]?.name||"")}</button>`;
+ const tick=()=>{const now=new Date();const z=zonedNow(S.loc.tz);
+  $("#clockTime").textContent=fmtTime(z.mins)+":"+String(z.secs).padStart(2,"0");
+  try{$("#clockDate").textContent=new Intl.DateTimeFormat(S.lang==="ar"?"ar-SA-u-ca-islamic-umalqura":S.lang+"-u-ca-islamic-umalqura",{timeZone:S.loc.tz,day:"numeric",month:"long",year:"numeric"}).format(now)
+   +" · "+new Intl.DateTimeFormat(S.lang,{timeZone:S.loc.tz,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now)}catch(e){}
+  const n=nextPrayer();const c=$("#wCount");if(c)c.textContent=fmtCountdown(n.remain);checkAdhan(n)};
+ tick();every(1000,tick);
+ $("#wPrayer").onclick=()=>go("prayer");$("#wMorning").onclick=()=>go("adhkarPager",{kind:"morning"});
+ $("#wEvening").onclick=()=>go("adhkarPager",{kind:"evening"});$("#wRead").onclick=()=>go("mushaf",{page:S.page});
+ $("#wTheme").onclick=()=>go("themes");
+ v.querySelectorAll(".appicon").forEach(b=>b.onclick=()=>go(b.dataset.s))}
+function viewThemes(v){setTitle(L("themes"));
+ v.innerHTML=`<div class="sect">${L("chooseTheme")}</div><div class="themegrid">
+ ${THEMES.map((t,i)=>`<button class="themecard ${i===S.theme?"on":""}" data-i="${i}">
+  <div class="prev" style="background:linear-gradient(150deg,${t.bg1},${t.bg2})">${i+1}${i===S.theme?" ✓":""}</div>
+  <div class="dots"><i style="background:${t.primary}"></i><i style="background:${t.accent}"></i><i style="background:${t.card}"></i></div>${esc(t.name)}</button>`).join("")}</div>`;
+ v.querySelectorAll(".themecard").forEach(b=>b.onclick=()=>{S.theme=+b.dataset.i;save();applyTheme();render();toast(L("saved"))})}
+
+/* ---------- recitation player: consecutive, repeat, timer, downloads ---------- */
+const audio=$("#audio");let curSurah=0,reciters=[],quranMeta=[];
+const surahUrl=(r,s)=>r.server+String(s).padStart(3,"0")+".mp3";
+async function loadReciters(){if(!reciters.length)reciters=await data("reciters.json");return reciters}
+async function loadQuran(){if(!quranMeta.length)quranMeta=await data("quran.json");return quranMeta}
+const dlKey=(ri,s)=>"dl."+ri+"."+s;
+const dlList=()=>store.get("downloads",[]);
+async function playSurah(s,fromAyahFrac=0){await loadReciters();await loadQuran();curSurah=s;const r=reciters[S.reciter];
+ let src=surahUrl(r,s);
+ try{const c=await caches.open("islam-audio");const hit=await c.match(dlKey(S.reciter,s));
+  if(hit)src=URL.createObjectURL(await hit.blob())}catch(e){}
+ audio.src=src;audio.play().catch(()=>toast(L("error")));
+ if(fromAyahFrac>0){const seek=()=>{if(audio.duration)audio.currentTime=audio.duration*fromAyahFrac;audio.removeEventListener("loadedmetadata",seek)};
+  audio.addEventListener("loadedmetadata",seek)}
+ renderPlayer()}
+function renderPlayer(){const bar=$("#playerBar");if(!curSurah){bar.hidden=true;return}
+ const name=quranMeta[curSurah-1]?.name||curSurah,r=reciters[S.reciter];
+ bar.hidden=false;bar.innerHTML=`<div class="row"><div class="grow"><div class="t">${L("surah")} ${esc(name)}</div>
+ <div class="s">${esc(r?.name||"")} · <span id="pTime"></span></div></div>
+ <button class="round" id="pPrev" title="${L("prev")}">⏮</button>
+ <button class="round gold" id="pPlay">${audio.paused?"▶":"⏸"}</button>
+ <button class="round" id="pNext" title="${L("next")}">⏭</button>
+ <button class="round" id="pClose" title="${L("stop")}">✕</button></div>
+ <div class="row" style="margin-top:6px"><button class="chip ${S.seq?"on":""}" id="pSeq">🔁 ${L("sequential")}</button>
+ <button class="chip ${S.repeat?"on":""}" id="pRep">${L("repeat")}: ${["—",L("surah"),L("quran")][S.repeat]}</button></div>`;
+ $("#pPlay").onclick=()=>{audio.paused?audio.play():audio.pause();renderPlayer()};
+ $("#pNext").onclick=()=>playSurah(curSurah%114+1);
+ $("#pPrev").onclick=()=>playSurah((curSurah+112)%114+1);
+ $("#pClose").onclick=()=>{audio.pause();audio.removeAttribute("src");curSurah=0;renderPlayer();if(mushafState.open)renderMushafBar()};
+ $("#pSeq").onclick=()=>{S.seq=!S.seq;save();renderPlayer()};
+ $("#pRep").onclick=()=>{S.repeat=(S.repeat+1)%3;save();renderPlayer()};
+ updatePlayerTime()}
+function updatePlayerTime(){const t=$("#pTime");if(t)t.textContent=`${L("elapsed")} ${fmtDur(audio.currentTime)} · ${L("remaining")} ${fmtDur((audio.duration||0)-audio.currentTime)} / ${fmtDur(audio.duration||0)}`;
+ if(mushafState.open)syncMushaf()}
+audio.addEventListener("timeupdate",updatePlayerTime);
+audio.addEventListener("play",()=>{renderPlayer();if(mushafState.open)renderMushafBar()});
+audio.addEventListener("pause",()=>{renderPlayer();if(mushafState.open)renderMushafBar()});
+audio.addEventListener("ended",()=>{if(S.repeat===1){playSurah(curSurah);return}
+ if(curSurah<114&&(S.seq||S.repeat===2)){playSurah(curSurah+1);return}
+ if(curSurah===114&&S.repeat===2){playSurah(1);return}
+ curSurah=0;renderPlayer()});
+async function downloadSurah(ri,s){await loadReciters();const r=reciters[ri];
+ const resp=await fetch(surahUrl(r,s));if(!resp.ok)throw new Error(resp.status);
+ const blob=await resp.blob();const c=await caches.open("islam-audio");
+ await c.put(dlKey(ri,s),new Response(blob,{headers:{"Content-Type":"audio/mpeg"}}));
+ const list=dlList();if(!list.find(d=>d.ri===ri&&d.s===s)){list.push({ri,s,size:blob.size});store.set("downloads",list)}}
+async function deleteDownloads(items){const c=await caches.open("islam-audio");
+ for(const d of items)await c.delete(dlKey(d.ri,d.s));
+ store.set("downloads",dlList().filter(d=>!items.find(x=>x.ri===d.ri&&x.s===d.s)))}
+
+/* ---------- Quran section: King Fahd Mushaf is the only Mushaf ---------- */
+async function viewQuran(v){setTitle(L("quran"));loading(v);
+ try{await loadQuran();await loadReciters();const r=reciters[S.reciter];
+ v.innerHTML=`<button class="listitem" id="openMushaf"><span class="num">📖</span><span class="grow">
+  <span class="t">مصحف المدينة — طبعة مجمع الملك فهد</span><div class="s">${L("continueReading")}: ${L("page")} ${S.page} / 604</div></span><span>‹</span></button>
+ <button class="listitem" id="pickReciter"><span class="num">🎙</span><span class="grow"><span class="t">${L("reciter")}: ${esc(r.name)}</span>
+  <div class="s">${esc(r.moshaf)}</div></span><span>‹</span></button>
+ <input class="search" id="qSearch" placeholder="${L("search")}">
+ <div id="qList"></div>`;
+ $("#openMushaf").onclick=()=>go("mushaf",{page:S.page});
+ $("#pickReciter").onclick=()=>go("reciters");
+ const draw=q=>{$("#qList").innerHTML=quranMeta.filter(s=>!q||s.name.includes(q)||String(s.n)===q).map(s=>
+  `<div class="listitem"><span class="num">${s.n}</span><span class="grow"><span class="t">${L("surah")} ${esc(s.name)}</span>
+   <div class="s">${esc(s.rev)} · ${s.ayahs.length} ${S.lang==="ar"?"آية":""}</div></span>
+   <button class="btn ghost" data-read="${s.n}">📖</button><button class="btn" data-play="${s.n}">▶</button></div>`).join("")||`<div class="empty">${L("noResults")}</div>`;
+  $("#qList").querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playSurah(+b.dataset.play));
+  $("#qList").querySelectorAll("[data-read]").forEach(b=>b.onclick=async()=>{const meta=await data("mushaf_meta.json");
+   const s=+b.dataset.read;const p=meta.pages.findIndex(pg=>pg[0]===s&&pg[1]===1)+1;go("mushaf",{page:p||1})})};
+ draw("");$("#qSearch").oninput=e=>draw(e.target.value.trim())}catch(e){fail(v)}}
+async function viewReciters(v){setTitle(L("chooseReciter"));loading(v);
+ try{await loadReciters();
+ v.innerHTML=`<input class="search" id="rSearch" placeholder="${L("search")}"><div id="rList"></div>`;
+ const draw=q=>{$("#rList").innerHTML=reciters.map((r,i)=>({r,i})).filter(({r})=>!q||r.name.includes(q)).map(({r,i})=>
+  `<button class="listitem" data-i="${i}"><span class="num">${i+1}</span><span class="grow"><span class="t">${esc(r.name)} ${i===S.reciter?"✓":""}</span>
+   <div class="s">${esc(r.moshaf)}</div></span></button>`).join("");
+  $("#rList").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.reciter=+b.dataset.i;save();toast(L("saved"));history.back()})};
+ draw("");$("#rSearch").oninput=e=>draw(e.target.value.trim())}catch(e){fail(v)}}
+
+/* ---------- King Fahd Mushaf fullscreen + golden ayah highlight synced ---------- */
+const MUSHAF_BASE="https://raw.githubusercontent.com/SakinaDevGroup/mushaf-madani-cdn/main/light/p";
+let mushafState={open:false,page:1,meta:null,boxes:null,hl:null};
+async function viewMushaf(v,params){setTitle(L("quran"));loading(v);
+ try{await loadQuran();await loadReciters();
+ mushafState.meta=await data("mushaf_meta.json");
+ mushafState.boxes=await data("mushaf_ayah_boxes.json.gz");
+ mushafState.open=true;mushafState.page=params.page||S.page;
+ document.body.classList.remove("home");
+ v.innerHTML=`<div class="mushaf" id="mushafBox">
+  <div class="mtop"><button class="round" id="mBack" style="width:42px;height:42px">‹</button>
+   <div class="grow" id="mTitle"></div>
+   <button class="round" id="mMenu" style="width:42px;height:42px">☰</button></div>
+  <div class="pagewrap" id="mWrap"><div class="pagebox" id="mPageBox"><img class="page" id="mImg" alt=""></div></div>
+  <div class="mbot" id="mBot"></div></div>`;
+ $("#mBack").onclick=()=>{mushafState.open=false;history.back()};
+ $("#mMenu").onclick=mushafMenu;
+ let tx=null;const wrap=$("#mWrap");
+ wrap.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+ wrap.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(dx>60)setMushafPage(mushafState.page+1);else if(dx<-60)setMushafPage(mushafState.page-1)},{passive:true});
+ setMushafPage(mushafState.page);renderMushafBar()}catch(e){fail(v)}}
+function pageInfo(p){const meta=mushafState.meta;const[s,a]=meta.pages[p-1];
+ let juz=1;meta.juzs.forEach((j,i)=>{if(j[0]<s||(j[0]===s&&j[1]<=a))juz=i+1});
+ return{surah:s,ayah:a,juz,name:quranMeta[s-1]?.name||s}}
+function setMushafPage(p){p=Math.max(1,Math.min(604,p));mushafState.page=p;S.page=p;save();
+ const img=$("#mImg");if(!img)return;img.src=MUSHAF_BASE+p+".png";
+ const info=pageInfo(p);
+ $("#mTitle").textContent=`${L("page")} ${p} • ${info.name} • ${L("juz")} ${info.juz}`;
+ const box=$("#mPageBox");box.querySelectorAll(".hl").forEach(e=>e.remove());mushafState.hl=null;
+ const next=new Image();next.src=MUSHAF_BASE+Math.min(604,p+1)+".png";
+ const prev=new Image();prev.src=MUSHAF_BASE+Math.max(1,p-1)+".png";
+ syncMushaf(true)}
+function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[S.reciter];
+ const info=pageInfo(mushafState.page);
+ bot.innerHTML=`<div style="text-align:center;font-weight:800">${esc(r?.name||"")} · ${curSurah?L("surah")+" "+esc(quranMeta[curSurah-1]?.name||""):""}</div>
+ <div style="text-align:center;font-size:12px;opacity:.9" id="mTime">${L("elapsed")} ${fmtDur(audio.currentTime)} · ${L("remaining")} ${fmtDur((audio.duration||0)-audio.currentTime)}</div>
+ <input type="range" id="mSeek" min="0" max="1000" value="${audio.duration?audio.currentTime/audio.duration*1000:0}">
+ <div class="row"><button class="round" id="mPrevPage">‹</button>
+ <button class="round" id="mPrevSurah">⏮</button>
+ <button class="round gold" id="mPlay">${audio.paused?"▶":"⏸"}</button>
+ <button class="round" id="mNextSurah">⏭</button>
+ <button class="round" id="mNextPage">›</button></div>`;
+ $("#mPlay").onclick=()=>{if(curSurah){audio.paused?audio.play():audio.pause()}
+  else playSurah(info.surah,ayahFrac(info.surah,info.ayah));renderMushafBar()};
+ $("#mNextSurah").onclick=()=>playSurah((curSurah||info.surah)%114+1);
+ $("#mPrevSurah").onclick=()=>playSurah(((curSurah||info.surah)+112)%114+1);
+ $("#mNextPage").onclick=()=>setMushafPage(mushafState.page+1);
+ $("#mPrevPage").onclick=()=>setMushafPage(mushafState.page-1);
+ $("#mSeek").oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000}}
+function ayahFrac(s,a){const ayahs=quranMeta[s-1].ayahs;const total=ayahs.reduce((x,t)=>x+t.length,0);
+ return ayahs.slice(0,a-1).reduce((x,t)=>x+t.length,0)/total}
+function currentAyah(){if(!curSurah||!audio.duration)return null;
+ const ayahs=quranMeta[curSurah-1].ayahs,total=ayahs.reduce((x,t)=>x+t.length,0);
+ let pos=audio.currentTime/audio.duration*total;
+ for(let i=0;i<ayahs.length;i++){pos-=ayahs[i].length;if(pos<=0)return{surah:curSurah,ayah:i+1}}
+ return{surah:curSurah,ayah:ayahs.length}}
+function syncMushaf(force){if(!mushafState.open||!mushafState.boxes)return;
+ const mt=$("#mTime");if(mt)mt.textContent=`${L("elapsed")} ${fmtDur(audio.currentTime)} · ${L("remaining")} ${fmtDur((audio.duration||0)-audio.currentTime)}`;
+ const seek=$("#mSeek");if(seek&&audio.duration)seek.value=audio.currentTime/audio.duration*1000;
+ const ca=currentAyah();if(!ca)return;
+ let targetPage=mushafState.page;
+ for(let p=1;p<=604;p++){const[s,a]=mushafState.meta.pages[p-1];
+  if(s<ca.surah||(s===ca.surah&&a<=ca.ayah))targetPage=p;else break}
+ if(targetPage!==mushafState.page&&!audio.paused){setMushafPage(targetPage);return}
+ const box=$("#mPageBox");if(!box)return;
+ const entry=(mushafState.boxes[mushafState.page-1]||[]).find(e=>e[0]===ca.surah&&e[1]===ca.ayah);
+ const key=ca.surah+":"+ca.ayah+":"+mushafState.page;
+ if(mushafState.hl===key&&!force)return;mushafState.hl=key;
+ box.querySelectorAll(".hl").forEach(e=>e.remove());
+ if(entry){const c=entry[2];for(let i=0;i<c.length;i+=4){const d=el("div","hl");
+  d.style.left=c[i]*100+"%";d.style.top=c[i+1]*100+"%";
+  d.style.width=(c[i+2]-c[i])*100+"%";d.style.height=(c[i+3]-c[i+1])*100+"%";box.appendChild(d)}}}
+function mushafMenu(){const info=pageInfo(mushafState.page);
+ modal(`<h3>${L("page")} ${mushafState.page} • ${esc(info.name)}</h3>
+ <button class="qrow" id="mmIndex"><span class="grow">${L("index")} (${L("surah")} / ${L("juz")})</span>‹</button>
+ <button class="qrow" id="mmGo"><span class="grow">${L("goPage")}</span>‹</button>
+ <button class="qrow" id="mmBm"><span class="grow">🔖 ${L("bookmark")}${S.bookmark?" ("+L("page")+" "+S.bookmark+")":""}</span>‹</button>
+ <button class="qrow" id="mmAyah"><span class="grow">📖 ${L("tafsirOf")} / ${L("meaningOf")} / ${L("listen")}</span>‹</button>
+ <button class="qrow" id="mmReciter"><span class="grow">🎙 ${L("chooseReciter")}</span>‹</button>`);
+ $("#mmIndex").onclick=()=>{closeModal();go("mushafIndex")};
+ $("#mmGo").onclick=()=>{modal(`<h3>${L("goPage")} (1–604)</h3><input class="search" id="gp" type="number" min="1" max="604" value="${mushafState.page}">
+  <button class="btn" id="gpGo">${L("goPage")}</button>`);
+  $("#gpGo").onclick=()=>{closeModal();setMushafPage(+$("#gp").value||1)}};
+ $("#mmBm").onclick=()=>{if(S.bookmark&&S.bookmark!==mushafState.page){const p=S.bookmark;closeModal();setMushafPage(p)}
+  else{S.bookmark=mushafState.page;save();closeModal();toast(L("saved"))}};
+ $("#mmAyah").onclick=()=>ayahOptions(info.surah,info.ayah);
+ $("#mmReciter").onclick=()=>{closeModal();mushafState.open=false;go("reciters")}}
+async function viewMushafIndex(v){setTitle(L("index"));loading(v);
+ try{await loadQuran();const meta=await data("mushaf_meta.json");
+ const surahPage=s=>meta.pages.findIndex(p=>p[0]===s&&p[1]===1)+1;
+ const juzPage=j=>{const[s,a]=meta.juzs[j-1];return meta.pages.findIndex((p,i)=>{const n=meta.pages[i+1];return(p[0]<s||(p[0]===s&&p[1]<=a))&&(!n||n[0]>s||(n[0]===s&&n[1]>a))})+1};
+ v.innerHTML=`<div class="sect">${L("surah")}</div><div class="chiprow">${quranMeta.map(s=>
+  `<button class="chip" data-p="${surahPage(s.n)}">${s.n}. ${esc(s.name)}</button>`).join("")}</div>
+ <div class="sect">${L("juz")}</div><div class="chiprow">${Array.from({length:30},(_,i)=>
+  `<button class="chip" data-p="${juzPage(i+1)}">${L("juz")} ${i+1}</button>`).join("")}</div>`;
+ v.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("mushaf",{page:+b.dataset.p}))}catch(e){fail(v)}}
+const TRANS=[["en.sahih","English — Saheeh International"],["fr.hamidullah","Français — Muhammad Hamidullah"],["ur.jalandhry","اردو — فتح محمد جالندھری"],["id.indonesian","Indonesia — Kemenag"],["tr.diyanet","Türkçe — Diyanet"],["es.garcia","Español — Muhammad Isa García"],["de.bubenheim","Deutsch — Bubenheim & Elyas"],["bn.bengali","বাংলা — মুহিউদ্দিন খান"],["ru.kuliev","Русский — Эльмир Кулиев"],["zh.jian","中文 — 马坚"],["hi.hindi","हिन्दी — सुहैल फ़ारूक़ ख़ान"],["ms.basmeih","Melayu — Abdullah Basmeih"]];
+async function ayahOptions(s,a){await loadQuran();
+ modal(`<h3>${L("surah")} ${esc(quranMeta[s-1].name)} — ${a}</h3>
+ <p class="arabic" dir="rtl">${esc(quranMeta[s-1].ayahs[a-1])}</p>
+ <button class="qrow" id="aoTafsir"><span class="grow">📖 ${L("tafsirOf")} — التفسير الميسر (مجمع الملك فهد)</span>‹</button>
+ <button class="qrow" id="aoTrans"><span class="grow">🌐 ${L("meaningOf")}</span>‹</button>
+ <button class="qrow" id="aoPlay"><span class="grow">▶ ${L("listen")}</span>‹</button>`);
+ $("#aoPlay").onclick=()=>{closeModal();playSurah(s,ayahFrac(s,a))};
+ $("#aoTafsir").onclick=async()=>{const t=await data("tafsir_muyassar.json.gz");
+  modal(`<h3>${L("tafsirOf")} — ${esc(quranMeta[s-1].name)} ${a}</h3><p class="arabic" dir="rtl">${esc(t[s-1][a-1])}</p>
+  <p class="muted">${L("source")}: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف</p>`)};
+ $("#aoTrans").onclick=()=>{modal(`<h3>${L("meaningOf")}</h3>${TRANS.map(([code,name])=>
+  `<button class="qrow" data-c="${code}"><span class="grow">${esc(name)}</span>‹</button>`).join("")}`);
+  $("#modalCard").querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{
+   const t=await data("trans_"+b.dataset.c+".json.gz");
+   modal(`<h3>${esc(quranMeta[s-1].name)} — ${a}</h3><p style="font-size:18px;line-height:1.9">${esc(t[s-1][a-1])}</p>`)})}}
+
+/* ---------- prayer, location, muezzin, adhan in page ---------- */
+const MUEZZINS=[["adhan","أحمد النفيس"],["adhan_alafasy","مشاري راشد العفاسي"],["adhan_alafasy_dubai","مشاري راشد العفاسي — دبي One TV"],
+ ["adhan_mullah","علي أحمد ملا"],["adhan_basnawi","أحمد عبد الله بصنوي"],["adhan_esam","عصام علي خان"],
+ ["adhan_zahrani","منصور الزهراني"],["adhan_ozcan","حافظ مصطفى أوزجان"]];
+let adhanFired="";
+function checkAdhan(np){if(!S.adhanOn||np.idx===1)return;const z=np.z;
+ if(np.mins===z.mins&&z.secs<3){const key=z.dateStr+":"+np.idx;
+  if(adhanFired!==key){adhanFired=key;const a=$("#adhanAudio");a.src="audio/"+S.muezzin+".mp3";a.play().catch(()=>{});
+   toast(L(PRAYERS[np.idx]))}}}
+function viewPrayer(v){setTitle(L("prayer"));const np=nextPrayer();
+ v.innerHTML=`<div class="card" style="background:linear-gradient(135deg,var(--deep),var(--primary));color:#fff">
+  <h3 style="color:#fff">${L("nextPrayer")}: ${L(PRAYERS[np.idx])} · ${fmtTime(np.mins)}</h3>
+  <div style="font-size:34px;font-weight:900" id="pCount">${fmtCountdown(np.remain)}</div>
+  <div>${esc(S.loc.state)}، ${esc(S.loc.country)}</div></div>
+ ${np.times.map((t,i)=>`<div class="listitem"><span class="num">${i===np.idx?"★":"◷"}</span>
+  <span class="grow"><span class="t">${L(PRAYERS[i])}</span></span><b>${fmtTime(t)}</b></div>`).join("")}
+ <button class="listitem" id="pLoc"><span class="num">📍</span><span class="grow"><span class="t">${L("country")} / ${L("state")}</span>
+  <div class="s">${esc(S.loc.country)} — ${esc(S.loc.state)}</div></span>‹</button>
+ <div class="card"><h3>🎙 ${L("muezzin")}</h3>
+  <label class="listitem"><span class="grow"><span class="t">${L("adhanSound")}</span></span>
+  <input type="checkbox" class="chk" id="adhanToggle" ${S.adhanOn?"checked":""}></label>
+  ${MUEZZINS.map(([id,name])=>`<div class="listitem"><span class="grow"><span class="t">${esc(name)} ${S.muezzin===id?"✓":""}</span></span>
+   <button class="btn ghost" data-prev="${id}">▶ ${L("preview")}</button>
+   <button class="btn" data-pick="${id}">${L("saved")==="تم الحفظ"?"اختيار":"Select"}</button></div>`).join("")}
+  <p class="muted">تسجيلات عامة للأذان لكل الصلوات، من مكتبة AlAdhan.com وتسجيلات الحرمين الموثقة بأسماء مؤذنيها.</p></div>`;
+ every(1000,()=>{const n=nextPrayer();const c=$("#pCount");if(c)c.textContent=fmtCountdown(n.remain);checkAdhan(n)});
+ $("#pLoc").onclick=()=>go("location");
+ $("#adhanToggle").onchange=e=>{S.adhanOn=e.target.checked;save()};
+ v.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>{const a=$("#adhanAudio");
+  if(!a.paused&&a.src.includes(b.dataset.prev)){a.pause();return}a.src="audio/"+b.dataset.prev+".mp3";a.play().catch(()=>{})});
+ v.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{S.muezzin=b.dataset.pick;save();render();toast(L("saved"))})}
+let locationsCache=null;
+async function loadLocations(){if(locationsCache)return locationsCache;
+ const text=await data("locations.txt.gz");const countries=[];
+ for(const line of text.split("\n")){if(!line)continue;const f=line.split("\t");
+  if(f[0]==="C")countries.push({cc:f[1],ar:f[2],en:f[3],capital:f[4],lat:+f[5],lng:+f[6],tz:f[7],states:[]});
+  else if(f[0]==="S"){const c=countries[countries.length-1];if(c&&c.cc===f[1])
+   c.states.push({ar:f[2],en:f[3],lat:+f[5],lng:+f[6],tz:f[7]})}}
+ locationsCache=countries;return countries}
+async function viewLocation(v){setTitle(L("country"));loading(v);
+ try{const countries=await loadLocations();
+ v.innerHTML=`<input class="search" id="cSearch" placeholder="${L("search")}"><div id="cList"></div>`;
+ const draw=q=>{$("#cList").innerHTML=countries.filter(c=>!q||c.ar.includes(q)||c.en.toLowerCase().includes(q.toLowerCase()))
+  .map(c=>`<button class="listitem" data-cc="${c.cc}"><span class="grow"><span class="t">${esc(S.lang==="ar"?c.ar:c.en)}</span>
+   <div class="s">${esc(c.en)} · ${c.states.length}</div></span>‹</button>`).join("")||`<div class="empty">${L("noResults")}</div>`;
+  $("#cList").querySelectorAll("button").forEach(b=>b.onclick=()=>go("locationState",{cc:b.dataset.cc}))};
+ draw("");$("#cSearch").oninput=e=>draw(e.target.value.trim())}catch(e){fail(v)}}
+async function viewLocationState(v,params){setTitle(L("state"));loading(v);
+ try{const countries=await loadLocations();const c=countries.find(x=>x.cc===params.cc);
+ const pick=st=>{S.loc={cc:c.cc,country:c.ar,state:st.ar||st.en,lat:st.lat,lng:st.lng,tz:st.tz||c.tz};save();toast(L("saved"));stack=[{view:"home"}];render()};
+ if(!c.states.length){pick({ar:c.capital,en:c.capital,lat:c.lat,lng:c.lng,tz:c.tz});return}
+ v.innerHTML=`<div class="sect">${esc(S.lang==="ar"?c.ar:c.en)}</div>
+ <input class="search" id="sSearch" placeholder="${L("search")}"><div id="sList"></div>`;
+ const draw=q=>{$("#sList").innerHTML=c.states.filter(s=>!q||s.ar.includes(q)||s.en.toLowerCase().includes(q.toLowerCase()))
+  .map((s,i)=>`<button class="listitem" data-i="${c.states.indexOf(s)}"><span class="grow"><span class="t">${esc(S.lang==="ar"?s.ar:s.en)}</span>
+   <div class="s">${esc(s.en)}</div></span></button>`).join("")||`<div class="empty">${L("noResults")}</div>`;
+  $("#sList").querySelectorAll("button").forEach(b=>b.onclick=()=>pick(c.states[+b.dataset.i]))};
+ draw("");$("#sSearch").oninput=e=>draw(e.target.value.trim())}catch(e){fail(v)}}
+
+/* ---------- adhkar: morning/evening separated, prayer by name, daily reset ---------- */
+const todayKey=()=>zonedNow(S.loc.tz).dateStr;
+function adhkarProgress(kind){const p=store.get("adhkar."+kind,{});return p.date===todayKey()?p:{date:todayKey(),done:{}}}
+function saveAdhkar(kind,p){p.date=todayKey();store.set("adhkar."+kind,p)}
+function viewAdhkar(v){setTitle(L("adhkar"));
+ v.innerHTML=`
+ <button class="listitem" id="aMorning"><span class="num">☀</span><span class="grow"><span class="t">${L("morning")}</span></span>‹</button>
+ <button class="listitem" id="aEvening"><span class="num">☾</span><span class="grow"><span class="t">${L("evening")}</span></span>‹</button>
+ <div class="sect">${L("prayerAdhkar")}</div>
+ ${["fajr","dhuhr","asr","maghrib","isha"].map(p=>{const pr=adhkarProgress("prayer."+p);
+  const done=Object.keys(pr.done).length;return`<button class="listitem" data-prayer="${p}"><span class="num">🕌</span>
+  <span class="grow"><span class="t">${L("adhkar")} ${L(p)}</span><div class="s">${L("todayDone")}: ${done}</div></span>‹</button>`}).join("")}
+ <button class="listitem" id="aAll"><span class="num">📚</span><span class="grow"><span class="t">${L("allChapters")}</span>
+  <div class="s">حصن المسلم — سعيد بن علي بن وهف القحطاني</div></span>‹</button>`;
+ $("#aMorning").onclick=()=>go("adhkarPager",{kind:"morning"});
+ $("#aEvening").onclick=()=>go("adhkarPager",{kind:"evening"});
+ $("#aAll").onclick=()=>go("adhkarChapters");
+ v.querySelectorAll("[data-prayer]").forEach(b=>b.onclick=()=>go("adhkarPager",{kind:"prayer",prayer:b.dataset.prayer}))}
+async function adhkarItems(kind,prayer){
+ if(kind==="morning"||kind==="evening"){const all=await data("adhkar_morning_evening.json");
+  return all.filter(x=>x.type===0||x.type===(kind==="morning"?1:2))
+   .map(x=>({t:x.t,r:x.r||1,fadl:x.fadl||"",s:x.s||""}))}
+ const chapters=await data("adhkar.json");const after=chapters[1].items;
+ if(kind==="prayer"){const ten=(prayer==="fajr"||prayer==="maghrib");
+  return after.map((x,i)=>({t:x.t,r:(i===after.length-1&&prayer!=="fajr")?0:(x.r>=10&&!ten?1:x.r),s:x.s||""})).filter(x=>x.r>0)}
+ return chapters[prayer].items.map(x=>({t:x.t,r:x.r||1,s:x.s||""}))}
+async function viewAdhkarPager(v,params){loading(v);
+ const kind=params.kind,prayer=params.prayer;
+ setTitle(kind==="morning"?L("morning"):kind==="evening"?L("evening"):kind==="prayer"?L("adhkar")+" "+L(prayer):params.title||L("adhkar"));
+ try{const items=await adhkarItems(kind,prayer);
+ const pkey=kind==="prayer"?"prayer."+prayer:kind==="chapter"?"chapter."+prayer:kind;
+ let idx=params.idx||0;const prog=adhkarProgress(pkey);
+ const draw=()=>{if(idx>=items.length){v.innerHTML=`<div class="card dhikr"><div style="font-size:54px">✓</div>
+   <h3>${L("todayDone")}</h3><button class="btn" onclick="history.back()">${L("back")}</button></div>`;return}
+  const it=items[idx],done=prog.done[idx]||0,left=Math.max(0,it.r-done);
+  v.innerHTML=`<div class="muted" style="text-align:center">${idx+1} / ${items.length}</div>
+  <div class="progress"><i style="width:${idx/items.length*100}%"></i></div>
+  <div class="card dhikr"><div class="txt" dir="rtl">${esc(it.t)}</div>
+  <button class="counter" id="dCount"><span>${left}<small>/ ${it.r}</small></span></button>
+  ${it.fadl?`<p class="muted" dir="rtl"><b>${L("virtue")}:</b> ${esc(it.fadl)}</p>`:""}
+  ${it.s?`<p class="muted" dir="rtl"><b>${L("source")}:</b> ${esc(it.s)}</p>`:""}</div>
+  <div class="chiprow" style="justify-content:space-between">
+   <button class="btn ghost" id="dPrev" ${idx===0?"disabled":""}>${L("prev")}</button>
+   <button class="btn ghost" id="dNext">${L("next")}</button></div>`;
+  $("#dCount").onclick=()=>{prog.done[idx]=(prog.done[idx]||0)+1;saveAdhkar(pkey,prog);
+   if(navigator.vibrate)navigator.vibrate(15);
+   if(prog.done[idx]>=it.r){idx++;setTimeout(draw,180)}else draw()};
+  $("#dPrev").onclick=()=>{idx--;draw()};$("#dNext").onclick=()=>{idx++;draw()}};
+ draw()}catch(e){fail(v)}}
+async function viewAdhkarChapters(v){setTitle(L("allChapters"));loading(v);
+ try{const chapters=await data("adhkar.json");
+ v.innerHTML=`<input class="search" id="chSearch" placeholder="${L("search")}"><div id="chList"></div>`;
+ const draw=q=>{$("#chList").innerHTML=chapters.map((c,i)=>({c,i})).filter(({c})=>!q||c.title.includes(q))
+  .map(({c,i})=>`<button class="listitem" data-i="${i}"><span class="num">${i+1}</span>
+   <span class="grow"><span class="t" dir="rtl">${esc(c.title)}</span><div class="s">${c.items.length}</div></span>‹</button>`).join("");
+  $("#chList").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+   go("adhkarPager",{kind:"chapter",prayer:i,title:chapters[i].title})})};
+ draw("");$("#chSearch").oninput=e=>draw(e.target.value.trim())}catch(e){fail(v)}}
+
+/* ---------- hadith: six books + Muwatta, source and grade on every hadith ---------- */
+const GRADE_FILES={abudawud:"abudawud",tirmidhi:"tirmidhi",nasai:"nasai",ibnmajah:"ibnmajah",malik:"malik"};
+async function viewHadith(v){setTitle(L("hadith"));loading(v);
+ try{const idx=await data("hadith_index.json");
+ v.innerHTML=idx.map((b,i)=>`<button class="listitem" data-i="${i}"><span class="num">📚</span>
+  <span class="grow"><span class="t" dir="rtl">${esc(b.title)}</span>
+  <div class="s" dir="rtl">${esc(b.author)} · ${b.count} حديثًا · ${b.chapters} كتابًا</div></span>‹</button>`).join("")+
+ `<p class="muted">البخاري ومسلم صحيحان متفق على صحتهما عند أهل السنة والجماعة، وكتب السنن فيها الصحيح والحسن والضعيف، ودرجة كل حديث مكتوبة معه بمصدرها.</p>`;
+ v.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>go("hadithBook",{book:+b.dataset.i}))}catch(e){fail(v)}}
+async function loadBook(slug){const text=await data("hadith_"+slug+".txt.gz");
+ const rows=text.split("\n").filter(Boolean).map(line=>{const p=line.split("\t");
+  return{chapter:+p[0],num:+p[1],text:p.slice(2).join("\t").replace(/\\n/g,"\n")}});
+ let grades={};const gf=GRADE_FILES[slug.replace("bukhari-ahmed","")];
+ if(gf){const g=await data("hadith_grades_"+gf+".txt.gz");
+  for(const line of g.split("\n")){if(!line)continue;const p=line.split("\t");grades[+p[0]]={grade:p[1],by:p[2]}}}
+ return{rows,grades}}
+function gradeOf(book,row,grades){if(book.slug.startsWith("bukhari")||book.slug==="muslim")
+  return{grade:"صحيح",by:"متفق على صحته عند أهل السنة والجماعة"};
+ return grades[row.num]||{grade:"درجته غير مذكورة في المصدر",by:""}}
+const gradeClass=g=>g.startsWith("صحيح")?"gold":(g.includes("ضعيف")?"red":"");
+async function viewHadithBook(v,params){loading(v);
+ try{const idx=await data("hadith_index.json");const book=idx[params.book];setTitle(book.title);
+ v.innerHTML=`<input class="search" id="hSearch" placeholder="${L("search")}">
+ <div class="chiprow"><button class="chip on" data-f="all">${L("all")}</button>
+ <button class="chip" data-f="sahih">${L("sahihOnly")}</button>
+ <button class="chip" data-f="hasan">${L("hasanUp")}</button></div><div id="hList"></div>`;
+ const{rows,grades}=await loadBook(book.slug);let filter="all";
+ const draw=q=>{let list=rows.filter(r=>!q||r.text.includes(q)||String(r.num)===q);
+  if(filter!=="all")list=list.filter(r=>{const g=gradeOf(book,r,grades).grade;
+   return filter==="sahih"?g.startsWith("صحيح"):(g.startsWith("صحيح")||g.startsWith("حسن"))});
+  const shown=list.slice(0,200);
+  $("#hList").innerHTML=(shown.map(r=>{const g=gradeOf(book,r,grades);
+   return`<button class="listitem" data-num="${r.num}"><span class="num">${r.num}</span>
+   <span class="grow"><span class="s arabic" dir="rtl" style="font-size:16px;line-height:1.9">${esc(r.text.slice(0,180))}…</span>
+   <div><span class="badge ${gradeClass(g.grade)}">${esc(g.grade)}</span>
+   <span class="badge">${esc(book.title)} — ${r.num}</span></div></span></button>`}).join("")
+   ||`<div class="empty">${L("noResults")}</div>`)
+   +(list.length>200?`<p class="muted" style="text-align:center">${list.length} — ${L("search")}</p>`:"");
+  $("#hList").querySelectorAll("button[data-num]").forEach(b=>b.onclick=()=>{
+   const r=rows.find(x=>x.num===+b.dataset.num),g=gradeOf(book,r,grades);
+   const ch=book.chaptersList.find(c=>c.id===r.chapter);
+   modal(`<h3 dir="rtl">${esc(book.title)} — حديث ${r.num}</h3>
+   <p class="muted" dir="rtl">${esc(ch?ch.name:"")}</p>
+   <p class="arabic" dir="rtl">${esc(r.text)}</p>
+   <p><span class="badge ${gradeClass(g.grade)}">${L("grade")}: ${esc(g.grade)}${g.by?" — "+esc(g.by):""}</span></p>
+   <p class="muted" dir="rtl">${L("source")}: ${esc(book.title)}، ${esc(book.author)}، رقم ${r.num}</p>`)})};
+ draw("");$("#hSearch").oninput=e=>draw(e.target.value.trim());
+ v.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;
+  v.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));draw($("#hSearch").value.trim())})}catch(e){fail(v)}}
+
+/* ---------- tafsir (al-Muyassar only), translation, stories ---------- */
+async function viewTafsir(v){setTitle(L("tafsir"));loading(v);
+ try{await loadQuran();
+ v.innerHTML=`<p class="muted">التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف</p>
+ <input class="search" id="tSearch" placeholder="${L("search")}"><div id="tList"></div>`;
+ const draw=q=>{$("#tList").innerHTML=quranMeta.filter(s=>!q||s.name.includes(q)).map(s=>
+  `<button class="listitem" data-s="${s.n}"><span class="num">${s.n}</span>
+   <span class="grow"><span class="t">${L("surah")} ${esc(s.name)}</span></span>‹</button>`).join("");
+  $("#tList").querySelectorAll("button").forEach(b=>b.onclick=()=>go("tafsirSurah",{surah:+b.dataset.s}))};
+ draw("");$("#tSearch").oninput=e=>draw(e.target.value.trim())}catch(e){fail(v)}}
+async function viewTafsirSurah(v,params){loading(v);
+ try{await loadQuran();const t=await data("tafsir_muyassar.json.gz");const s=params.surah;
+ setTitle(L("tafsir")+" — "+quranMeta[s-1].name);
+ v.innerHTML=quranMeta[s-1].ayahs.map((a,i)=>`<div class="card">
+  <p class="arabic" dir="rtl">${esc(a)} <span class="badge gold">${i+1}</span></p>
+  <p class="arabic" dir="rtl" style="font-size:18px">${esc(t[s-1][i])}</p>
+  <p class="muted">${L("source")}: التفسير الميسر — مجمع الملك فهد</p></div>`).join("")}catch(e){fail(v)}}
+async function viewTranslation(v){setTitle(L("translation"));loading(v);
+ try{await loadQuran();
+ v.innerHTML=`<select class="search" id="trLang">${TRANS.map(([c,n])=>
+  `<option value="${c}" ${c===S.transLang?"selected":""}>${esc(n)}</option>`).join("")}</select>
+ <input class="search" id="trSearch" placeholder="${L("search")}"><div id="trList"></div>`;
+ const draw=q=>{$("#trList").innerHTML=quranMeta.filter(s=>!q||s.name.includes(q)).map(s=>
+  `<button class="listitem" data-s="${s.n}"><span class="num">${s.n}</span>
+   <span class="grow"><span class="t">${L("surah")} ${esc(s.name)}</span></span>‹</button>`).join("");
+  $("#trList").querySelectorAll("button").forEach(b=>b.onclick=()=>go("translationSurah",{surah:+b.dataset.s}))};
+ draw("");$("#trSearch").oninput=e=>draw(e.target.value.trim());
+ $("#trLang").onchange=e=>{S.transLang=e.target.value;save()}}catch(e){fail(v)}}
+async function viewTranslationSurah(v,params){loading(v);
+ try{await loadQuran();const t=await data("trans_"+S.transLang+".json.gz");const s=params.surah;
+ const name=(TRANS.find(x=>x[0]===S.transLang)||[])[1]||"";
+ setTitle(L("translation")+" — "+quranMeta[s-1].name);
+ v.innerHTML=`<p class="muted">${esc(name)}</p>`+quranMeta[s-1].ayahs.map((a,i)=>`<div class="card">
+  <p class="arabic" dir="rtl">${esc(a)} <span class="badge gold">${i+1}</span></p>
+  <p style="font-size:17px;line-height:1.9">${esc(t[s-1][i])}</p></div>`).join("")}catch(e){fail(v)}}
+async function viewStories(v){setTitle(L("stories"));loading(v);
+ try{const stories=await data("qisas.json.gz");
+ v.innerHTML=`<p class="muted">قصص الأنبياء من القرآن الكريم والسنة الصحيحة فقط، بدون إسرائيليات.</p>`+
+ stories.map((s,i)=>`<button class="listitem" data-i="${i}"><span class="num">${i+1}</span>
+  <span class="grow"><span class="t" dir="rtl">${esc(s.title)}</span></span>‹</button>`).join("");
+ v.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{const s=stories[+b.dataset.i];
+  modal(`<h3 dir="rtl">${esc(s.title)}</h3>${s.text.split(/\n\n+/).map(p=>
+   `<p class="arabic" dir="rtl" style="font-size:18px">${esc(p)}</p>`).join("")}
+   ${s.refs?`<p class="muted" dir="rtl">${L("source")}: ${esc(Array.isArray(s.refs)?s.refs.join("، "):s.refs)}</p>`:""}`)})}catch(e){fail(v)}}
+
+/* ---------- misbaha ---------- */
+function viewMisbaha(v){setTitle(L("misbaha"));
+ const phrases=["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله","أستغفر الله","اللهم صلِّ على محمد ﷺ"];
+ let phrase=store.get("misbaha.phrase",phrases[0]),count=store.get("misbaha.count",0),target=store.get("misbaha.target",33);
+ const draw=()=>{v.innerHTML=`<div class="chiprow" style="justify-content:center">
+  ${phrases.map(p=>`<button class="chip ${p===phrase?"on":""}" data-p="${esc(p)}" dir="rtl">${esc(p)}</button>`).join("")}</div>
+  <input class="search" id="mCustom" placeholder="ذكر مخصص…" dir="rtl">
+  <button class="misbaha" id="mCount">${count}</button>
+  <div style="text-align:center" class="muted">${L("target")}: ${target} · ${L("count")}: ${count}</div>
+  <div class="chiprow" style="justify-content:center">${[33,100,500,1000].map(t=>
+   `<button class="chip ${t===target?"on":""}" data-t="${t}">${t}</button>`).join("")}
+   <button class="btn ghost" id="mReset">${L("reset")}</button></div>`;
+  v.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{phrase=b.dataset.p;count=0;persist();draw()});
+  v.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{target=+b.dataset.t;persist();draw()});
+  $("#mCustom").onchange=e=>{if(e.target.value.trim()){phrase=e.target.value.trim();count=0;persist();draw()}};
+  $("#mCount").onclick=()=>{count++;if(count>=target&&navigator.vibrate)navigator.vibrate([60,40,60]);
+   else if(navigator.vibrate)navigator.vibrate(10);persist();draw()};
+  $("#mReset").onclick=()=>{count=0;persist();draw()}};
+ const persist=()=>{store.set("misbaha.phrase",phrase);store.set("misbaha.count",count);store.set("misbaha.target",target)};
+ draw()}
+
+/* ---------- downloads: select all, double-confirm every deletion ---------- */
+async function viewDownloads(v){setTitle(L("downloads"));loading(v);
+ try{await loadQuran();await loadReciters();const r=reciters[S.reciter];
+ const draw=()=>{const list=dlList();
+  v.innerHTML=`<div class="card"><h3>${esc(r.name)}</h3>
+   <div class="chiprow"><button class="btn" id="dlAll">⬇ ${L("downloadAll")} (114)</button>
+   <button class="btn danger" id="dlDelReciter">${L("deleteAll")}</button></div>
+   <div class="progress" id="dlProgWrap" hidden><i id="dlProg" style="width:0%"></i></div>
+   <p class="muted" id="dlStatus"></p></div>
+  <div class="sect">${L("downloads")} (${list.length})</div>
+  ${list.length?`<div class="chiprow"><button class="chip" id="selAll">${L("selectAll")}</button>
+   <button class="btn danger" id="delSel">${L("delete")}</button>
+   <button class="btn danger" id="delAll">${L("deleteAll")}</button></div>`+
+   list.map((d,i)=>`<div class="listitem"><input type="checkbox" class="chk dlchk" data-i="${i}">
+    <span class="grow"><span class="t">${L("surah")} ${esc(quranMeta[d.s-1]?.name||d.s)}</span>
+    <div class="s">${esc(reciters[d.ri]?.name||"")} · ${(d.size/1048576).toFixed(1)} MB</div></span>
+    <button class="btn ghost" data-play="${i}">▶</button>
+    <button class="btn danger" data-del="${i}">${L("delete")}</button></div>`).join("")
+   :`<div class="empty">${L("downloads")}: 0</div>`}`;
+  $("#dlAll").onclick=async()=>{const wrap=$("#dlProgWrap"),bar=$("#dlProg"),st=$("#dlStatus");
+   wrap.hidden=false;let ok=0;
+   for(let s=1;s<=114;s++){st.textContent=s+" / 114";
+    try{if(!dlList().find(d=>d.ri===S.reciter&&d.s===s))await downloadSurah(S.reciter,s);ok++}catch(e){}
+    bar.style.width=s/114*100+"%"}
+   st.textContent=L("downloaded")+": "+ok+"/114";setTimeout(draw,1200)};
+  $("#dlDelReciter").onclick=async()=>{const items=dlList().filter(d=>d.ri===S.reciter);
+   if(items.length&&await confirmTwice(L("deleteAll"))){await deleteDownloads(items);draw()}};
+  if(list.length){
+   $("#selAll").onclick=()=>{const boxes=v.querySelectorAll(".dlchk");
+    const all=[...boxes].every(b=>b.checked);boxes.forEach(b=>b.checked=!all)};
+   $("#delSel").onclick=async()=>{const items=[...v.querySelectorAll(".dlchk:checked")].map(b=>list[+b.dataset.i]);
+    if(items.length&&await confirmTwice(L("delete")+" ("+items.length+")")){await deleteDownloads(items);draw()}};
+   $("#delAll").onclick=async()=>{if(await confirmTwice(L("deleteAll"))){await deleteDownloads(list);draw()}};
+   v.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    if(await confirmTwice(L("delete"))){await deleteDownloads([list[+b.dataset.del]]);draw()}});
+   v.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const d=list[+b.dataset.play];
+    S.reciter=d.ri;save();playSurah(d.s)})}};
+ draw()}catch(e){fail(v)}}
+
+/* ---------- sources & settings ---------- */
+function viewSources(v){setTitle(L("sources"));
+ v.innerHTML=`<div class="card arabic" dir="rtl" style="font-size:17px">
+ <h3>مصادر البرنامج</h3>
+ <p>كل المصادر موثوقة وتابعة لأهل السنة والجماعة، وتم حذف أي إسرائيليات.</p>
+ <p>• <b>المصحف:</b> مصحف المدينة طبعة مجمع الملك فهد لطباعة المصحف الشريف (604 صفحات، خطوط KFGQPC)، وهو المصحف الوحيد والأساسي، ومواضع تظليل الآيات من بيانات quran-svg لمصحف المجمع.</p>
+ <p>• <b>النص القرآني:</b> الرسم العثماني (تنزيل) عبر AlQuran Cloud.</p>
+ <p>• <b>التفسير:</b> التفسير الميسر — مجمع الملك فهد فقط.</p>
+ <p>• <b>الحديث:</b> الكتب الستة وموطأ مالك، وكل حديث مصدره مكتوب ودرجته (الألباني غالبًا في السنن، وسليم الهلالي في الموطأ) نقلًا عن طبعات المكتبة الشاملة المحققة.</p>
+ <p>• <b>الأذكار:</b> حصن المسلم لسعيد بن علي بن وهف القحطاني، وأذكار الصباح والمساء منفصلة بفضلها ومصدرها.</p>
+ <p>• <b>القصص:</b> من القرآن الكريم والسنة الصحيحة فقط.</p>
+ <p>• <b>القراء:</b> 67 قارئًا من mp3quran.net، وسلمان عبيد المطيري من archive.org.</p>
+ <p>• <b>المؤذنون:</b> أحمد النفيس، ومشاري راشد العفاسي، ومنصور الزهراني، وحافظ مصطفى أوزجان من مكتبة AlAdhan.com، وعلي أحمد ملا، وأحمد عبد الله بصنوي، وعصام علي خان من تسجيلات الحرمين.</p>
+ <p>• <b>البث المباشر:</b> قناتا القرآن والسنة الرسميتان من هيئة الإذاعة والتلفزيون السعودية.</p>
+ <p>• <b>البلاد والمحافظات:</b> قاعدة countries-states-cities (250 بلدًا و5323 محافظة/ولاية) مع المنطقة الزمنية لكل منها.</p>
+ <p>• <b>ترجمات المعاني:</b> 12 ترجمة موثقة بأسماء مترجميها داخل قسم الترجمة.</p></div>`}
+function viewSettings(v){setTitle(L("settings"));
+ v.innerHTML=`
+ <div class="sect">${L("interface")}</div>
+ <button class="listitem" id="sTheme"><span class="num">◐</span><span class="grow">
+  <span class="t">${L("chooseTheme")}</span><div class="s">${esc(THEMES[S.theme]?.name||"")}</div></span>‹</button>
+ <div class="card"><h3>${L("language")}</h3><select class="search" id="sLang">
+  ${LANGS.map(([c,n])=>`<option value="${c}" ${c===S.lang?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+ <div class="sect">${L("prayer")}</div>
+ <button class="listitem" id="sLoc"><span class="num">📍</span><span class="grow">
+  <span class="t">${L("country")} / ${L("state")}</span><div class="s">${esc(S.loc.country)} — ${esc(S.loc.state)}</div></span>‹</button>
+ <button class="listitem" id="sPrayer"><span class="num">🕌</span><span class="grow">
+  <span class="t">${L("muezzin")} / ${L("adhanSound")}</span></span>‹</button>
+ <div class="sect">${L("quran")}</div>
+ <button class="listitem" id="sReciter"><span class="num">🎙</span><span class="grow">
+  <span class="t">${L("chooseReciter")}</span></span>‹</button>
+ <button class="listitem" id="sDownloads"><span class="num">⬇</span><span class="grow">
+  <span class="t">${L("downloads")}</span></span>‹</button>
+ <button class="listitem" id="sSources"><span class="num">📚</span><span class="grow">
+  <span class="t">${L("sources")}</span></span>‹</button>
+ <div class="card"><h3>${L("about")}</h3><p class="muted">Islam — نسخة الويب. مصحف الملك فهد، تلاوة 67 قارئًا، أذكار، مواقيت صلاة، حديث بمصدره ودرجته، تفسير الميسر، بث مباشر لمكة والمدينة. كل المصادر من أهل السنة والجماعة وبدون إسرائيليات.</p></div>`;
+ $("#sTheme").onclick=()=>go("themes");$("#sLoc").onclick=()=>go("location");
+ $("#sPrayer").onclick=()=>go("prayer");$("#sReciter").onclick=()=>go("reciters");
+ $("#sDownloads").onclick=()=>go("downloads");$("#sSources").onclick=()=>go("sources");
+ $("#sLang").onchange=e=>{S.lang=e.target.value;save();applyLang();render()}}
+function applyLang(){const l=LANGS.find(x=>x[0]===S.lang)||LANGS[0];
+ document.documentElement.lang=S.lang;document.dir=l[2]}
+
+/* ---------- live: cinematic screen + YouTube-style quality menu ---------- */
+const LIVE={makkah:{url:"https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8",yt:"https://www.youtube.com/watch?v=IsJTAdC3-Jw"},
+ madinah:{url:"https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8",yt:"https://www.youtube.com/watch?v=lsOqkXH9reI"}};
+let liveState={chan:"makkah",hls:null,quality:-1,sleep:0,sleepTimer:null,audioOnly:false};
+function viewLive(v){setTitle(L("live"));const np=nextPrayer();
+ v.innerHTML=`
+ <div class="livewrap"><video id="liveVideo" playsinline></video><div class="shade"></div>
+  <div class="livebadge">● LIVE</div><div class="livechan" id="liveChan"></div>
+  <button class="bigplay" id="liveBigPlay"><span>▶</span></button>
+  <div class="chanSwitch"><button data-chan="makkah">${L("makkah")}</button>
+  <button data-chan="madinah">${L("madinah")}</button></div></div>
+ <div class="ctrlrow">
+  <button class="ctrl" id="lcPlay">${icon("live")}<small>${L("play")}</small></button>
+  <button class="ctrl" id="lcMute">🔊<small>${L("mute")}</small></button>
+  <button class="ctrl" id="lcAudio">🎧<small>${L("audioOnly")}</small></button>
+  <button class="ctrl" id="lcQuality">⚙<small>${L("quality")}</small></button>
+  <button class="ctrl" id="lcSleep">🌙<small>${L("sleep")}</small></button>
+  <button class="ctrl" id="lcFull">⛶<small>${L("fullscreen")}</small></button>
+ </div>
+ <div class="card" style="background:linear-gradient(135deg,var(--deep),var(--primary));color:#fff;margin-top:26px">
+  <h3 style="color:#fff">${L("nextPrayer")}: ${L(PRAYERS[np.idx])} · ${fmtTime(np.mins)}</h3>
+  <div id="liveCount" style="font-size:26px;font-weight:900">${fmtCountdown(np.remain)}</div></div>
+ <div class="card"><h3>${L("quality")}</h3><p class="muted" id="liveQNote"></p>
+  <div class="chiprow"><button class="btn ghost" id="lcRetry">${L("retry")}</button>
+  <a class="btn gold" id="lcYt" target="_blank" rel="noopener" style="text-decoration:none">${L("watchYoutube")}</a></div></div>`;
+ const video=$("#liveVideo");
+ const setChanUI=()=>{$("#liveChan").textContent=L(liveState.chan);
+  v.querySelectorAll("[data-chan]").forEach(b=>b.classList.toggle("on",b.dataset.chan===liveState.chan));
+  $("#lcYt").href=LIVE[liveState.chan].yt;
+  $("#liveQNote").textContent=L("quality")+": "+(liveState.quality<0?L("auto"):liveState.quality+"p")+
+   " — 360p / 240p"};
+ const start=()=>{stopLive(false);const url=LIVE[liveState.chan].url;
+  if(window.Hls&&Hls.isSupported()){liveState.hls=new Hls({capLevelToPlayerSize:false});
+   liveState.hls.loadSource(url);liveState.hls.attachMedia(video);
+   liveState.hls.on(Hls.Events.MANIFEST_PARSED,()=>{applyQuality();video.play().catch(()=>{})});
+   liveState.hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)toast(L("error"))})}
+  else if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=url;video.play().catch(()=>{})}
+  else toast(L("error"));
+  $("#liveBigPlay").style.display="none";setChanUI()};
+ const applyQuality=()=>{if(!liveState.hls)return;
+  if(liveState.audioOnly){const lv=liveState.hls.levels;let min=0;
+   lv.forEach((l,i)=>{if(l.height<lv[min].height)min=i});liveState.hls.currentLevel=min;return}
+  if(liveState.quality<0){liveState.hls.currentLevel=-1;return}
+  const lv=liveState.hls.levels;let best=-1;
+  lv.forEach((l,i)=>{const p=l.height>=360?360:240;if(p===liveState.quality)best=i});
+  if(best>=0)liveState.hls.currentLevel=best};
+ liveState.applyQuality=applyQuality;
+ $("#liveBigPlay").onclick=start;$("#lcPlay").onclick=()=>{video.paused?start():video.pause()};
+ $("#lcRetry").onclick=start;
+ v.querySelectorAll("[data-chan]").forEach(b=>b.onclick=()=>{liveState.chan=b.dataset.chan;start()});
+ $("#lcMute").onclick=e=>{video.muted=!video.muted;e.currentTarget.classList.toggle("on",video.muted);
+  e.currentTarget.firstChild.textContent=video.muted?"🔇":"🔊"};
+ $("#lcAudio").onclick=e=>{liveState.audioOnly=!liveState.audioOnly;
+  e.currentTarget.classList.toggle("on",liveState.audioOnly);video.style.opacity=liveState.audioOnly?"0":"1";applyQuality()};
+ $("#lcFull").onclick=()=>{const w=v.querySelector(".livewrap");
+  if(w.requestFullscreen)w.requestFullscreen().catch(()=>{})};
+ $("#lcSleep").onclick=()=>{modal(`<h3>🌙 ${L("sleep")}</h3>
+  ${[0,15,30,60].map(m=>`<button class="qrow" data-m="${m}"><span class="grow">${m?m+" دقيقة":L("stop")}</span>${liveState.sleep===m?"✓":""}</button>`).join("")}`);
+  $("#modalCard").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{closeModal();
+   liveState.sleep=+b.dataset.m;clearTimeout(liveState.sleepTimer);
+   if(liveState.sleep)liveState.sleepTimer=setTimeout(()=>{video.pause();toast(L("sleep"))},liveState.sleep*60000);
+   toast(liveState.sleep?liveState.sleep+" min":L("stop"))})};
+ $("#lcQuality").onclick=()=>{const rows=[[-1,L("auto")+" ("+L("recommended")+")",true],
+   [1080,"1080p",false],[720,"720p",false],[480,"480p",false],[360,"360p",true],[240,"240p",true],[144,"144p",false]];
+  modal(`<h3>⚙ ${L("quality")}</h3>${rows.map(([q,label,ok])=>
+   `<button class="qrow" data-q="${q}" ${ok?"":"disabled"}><span class="grow">${label}
+    ${ok?"":`<div class="muted" style="font-size:12px">${L("notInStream")}</div>`}</span>
+    ${liveState.quality===q?"✓":""}</button>`).join("")}
+   <p class="muted">أعلى جودة متاحة فعليًا في البث الرسمي: 360p</p>`);
+  $("#modalCard").querySelectorAll("[data-q]:not(:disabled)").forEach(b=>b.onclick=()=>{
+   liveState.quality=+b.dataset.q;closeModal();applyQuality();setChanUI();
+   toast(L("quality")+": "+(liveState.quality<0?L("auto"):liveState.quality+"p"))})};
+ setChanUI();
+ every(1000,()=>{const n=nextPrayer();const c=$("#liveCount");
+  if(c)c.textContent=fmtCountdown(n.remain);checkAdhan(n)})}
+function stopLive(clearVideo=true){if(liveState.hls){try{liveState.hls.destroy()}catch(e){}liveState.hls=null}
+ if(clearVideo){const video=$("#liveVideo");if(video){video.pause();video.removeAttribute("src");video.load()}}}
+
+/* ---------- router / init ---------- */
+const VIEWS={home:viewHome,themes:viewThemes,quran:viewQuran,reciters:viewReciters,mushaf:viewMushaf,
+ mushafIndex:viewMushafIndex,prayer:viewPrayer,location:viewLocation,locationState:viewLocationState,
+ adhkar:viewAdhkar,adhkarPager:viewAdhkarPager,adhkarChapters:viewAdhkarChapters,hadith:viewHadith,
+ hadithBook:viewHadithBook,tafsir:viewTafsir,tafsirSurah:viewTafsirSurah,translation:viewTranslation,
+ translationSurah:viewTranslationSurah,stories:viewStories,misbaha:viewMisbaha,downloads:viewDownloads,
+ sources:viewSources,settings:viewSettings,live:viewLive};
+function render(){clearTimers();const cur=stack[stack.length-1];
+ if(cur.view!=="live")stopLive();
+ if(cur.view!=="mushaf")mushafState.open=false;
+ document.body.classList.toggle("home",cur.view==="home");
+ const v=$("#view");v.innerHTML="";window.scrollTo(0,0);
+ (VIEWS[cur.view]||viewHome)(v,cur.params||{});
+ renderDock();renderPlayer()}
+(async()=>{applyLang();try{await loadThemes()}catch(e){}
+ history.replaceState({i:1},"");render()})();
