@@ -83,7 +83,15 @@ const ICONS={
  stories:'<path d="M12 21c-4-3-8-6.5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 4.5-4 8-8 11z"/>',
  downloads:'<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/>',
  sources:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/>',
- settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>'};
+ settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>',
+ play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M8.5 5v14M15.5 5v14" stroke-width="2.6"/>',
+ prev:'<path d="M6 5v14M19 5.5 10 12l9 6.5z"/>',
+ next:'<path d="M18 5v14M5 5.5 14 12l-9 6.5z"/>',
+ repeat:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.8 3.8v4.8h-4.8"/>',
+ sequential:'<path d="M4 6h9M4 12h9M4 18h6M15 14.5 21 18l-6 3.5z"/>',
+ chevronDown:'<path d="m5 9 7 7 7-7"/>',
+ chevronUp:'<path d="m5 15 7-7 7 7"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
 const SECTIONS=[["quran"],["adhkar"],["prayer"],["hadith"],["live"],["misbaha"],["tafsir"],["translation"],["stories"],["downloads"],["sources"],["settings"]];
 let stack=[{view:"home"}],timers=[];
@@ -249,31 +257,43 @@ function setMushafPage(p){p=Math.max(1,Math.min(604,p));mushafState.page=p;S.pag
  syncMushaf(true)}
 function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[S.reciter];
  const info=pageInfo(mushafState.page);
- if(mushafState.minimized){bot.classList.add("mini");
-  bot.innerHTML=`<div class="row"><div class="grow" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${curSurah?L("surah")+" "+esc(quranMeta[curSurah-1]?.name||""):""} · ${esc(r?.name||"")}</div>
-  <button class="round gold" id="mPlay">${audio.paused?"▶":"⏸"}</button>
-  <button class="round" id="mExpand" title="${L("expandPlayer")}" aria-label="${L("expandPlayer")}">⌃</button></div>`;
+ const surahN=curSurah||info.surah;
+ const surahName=quranMeta[surahN-1]?.name||"";
+ const ca=currentAyah();
+ const ayahN=ca&&ca.surah===surahN?ca.ayah:info.ayah;
+ const playIcon=audio.paused?"play":"pause";
+ if(mushafState.minimized){bot.className="mbot mini";
+  bot.innerHTML=`<div class="mp-mini"><div class="mp-mini-title">${L("surah")} ${esc(surahName)}</div>
+  <button class="mp-btn mp-play-sm" id="mPlay" aria-label="${L(audio.paused?"play":"pause")}">${icon(playIcon)}</button>
+  <button class="mp-btn mp-ghost" id="mExpand" title="${L("expandPlayer")}" aria-label="${L("expandPlayer")}">${icon("chevronUp")}</button></div>`;
   $("#mExpand").onclick=()=>{mushafState.minimized=false;renderMushafBar()};
   $("#mPlay").onclick=()=>{if(curSurah){audio.paused?audio.play():audio.pause()}
    else playSurah(info.surah,ayahFrac(info.surah,info.ayah));renderMushafBar()};
   return}
- bot.classList.remove("mini");
- bot.innerHTML=`<div style="text-align:center"><button class="mhandle" id="mMinimize" title="${L("minimizePlayer")}" aria-label="${L("minimizePlayer")}">⌄</button></div><div style="text-align:center;font-weight:800">${esc(r?.name||"")} · ${curSurah?L("surah")+" "+esc(quranMeta[curSurah-1]?.name||""):""}</div>
- <div style="text-align:center;font-size:12px;opacity:.9" id="mTime">${L("elapsed")} ${fmtDur(audio.currentTime)} · ${L("remaining")} ${fmtDur((audio.duration||0)-audio.currentTime)}</div>
- <input type="range" id="mSeek" min="0" max="1000" value="${audio.duration?audio.currentTime/audio.duration*1000:0}">
- <div class="row"><button class="round" id="mPrevPage">‹</button>
- <button class="round" id="mPrevSurah">⏮</button>
- <button class="round gold" id="mPlay">${audio.paused?"▶":"⏸"}</button>
- <button class="round" id="mNextSurah">⏭</button>
- <button class="round" id="mNextPage">›</button></div>`;
+ bot.className="mbot";
+ bot.innerHTML=`<div class="mp-card">
+  <div class="mp-head"><div class="mp-titles">
+    <div class="mp-surah">${L("surah")} ${esc(surahName)}</div>
+    <div class="mp-sub">${esc(r?.name||"")} · ${S.lang==="ar"?"الآية":L("surah")} ${ayahN}</div></div>
+   <button class="mp-btn mp-ghost" id="mMinimize" title="${L("minimizePlayer")}" aria-label="${L("minimizePlayer")}">${icon("chevronDown")}</button></div>
+  <input type="range" class="mp-seek" id="mSeek" min="0" max="1000" value="${audio.duration?audio.currentTime/audio.duration*1000:0}" aria-label="${L("elapsed")}">
+  <div class="mp-times"><span id="mElapsed">${fmtDur(audio.currentTime)}</span><span id="mRemain">-${fmtDur((audio.duration||0)-audio.currentTime)}</span></div>
+  <div class="mp-controls" dir="ltr">
+   <button class="mp-btn mp-mode ${S.repeat?"on":""}" id="mRepeat" title="${L("repeat")}" aria-label="${L("repeat")}">${icon("repeat")}${S.repeat?`<i>${S.repeat===1?"1":"∞"}</i>`:""}</button>
+   <button class="mp-btn mp-nav" id="mPrevSurah" title="${L("prev")}" aria-label="${L("prev")}">${icon("prev")}</button>
+   <button class="mp-btn mp-play" id="mPlay" aria-label="${L(audio.paused?"play":"pause")}">${icon(playIcon)}</button>
+   <button class="mp-btn mp-nav" id="mNextSurah" title="${L("next")}" aria-label="${L("next")}">${icon("next")}</button>
+   <button class="mp-btn mp-mode ${S.seq?"on":""}" id="mSeq" title="${L("sequential")}" aria-label="${L("sequential")}">${icon("sequential")}</button>
+  </div></div>`;
  $("#mPlay").onclick=()=>{if(curSurah){audio.paused?audio.play():audio.pause()}
   else playSurah(info.surah,ayahFrac(info.surah,info.ayah));renderMushafBar()};
  $("#mMinimize").onclick=()=>{mushafState.minimized=true;renderMushafBar()};
  $("#mNextSurah").onclick=()=>playSurah((curSurah||info.surah)%114+1);
  $("#mPrevSurah").onclick=()=>playSurah(((curSurah||info.surah)+112)%114+1);
- $("#mNextPage").onclick=()=>setMushafPage(mushafState.page+1);
- $("#mPrevPage").onclick=()=>setMushafPage(mushafState.page-1);
- $("#mSeek").oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000}}
+ $("#mRepeat").onclick=()=>{S.repeat=(S.repeat+1)%3;save();renderMushafBar()};
+ $("#mSeq").onclick=()=>{S.seq=!S.seq;save();renderMushafBar()};
+ const sk=$("#mSeek");sk.style.setProperty("--fill",(sk.value/10)+"%");
+ sk.oninput=e=>{e.target.style.setProperty("--fill",(e.target.value/10)+"%");if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000}}
 function ayahFrac(s,a){const ayahs=quranMeta[s-1].ayahs;const total=ayahs.reduce((x,t)=>x+t.length,0);
  return ayahs.slice(0,a-1).reduce((x,t)=>x+t.length,0)/total}
 function currentAyah(){if(!curSurah||!audio.duration)return null;
@@ -282,8 +302,9 @@ function currentAyah(){if(!curSurah||!audio.duration)return null;
  for(let i=0;i<ayahs.length;i++){pos-=ayahs[i].length;if(pos<=0)return{surah:curSurah,ayah:i+1}}
  return{surah:curSurah,ayah:ayahs.length}}
 function syncMushaf(force){if(!mushafState.open||!mushafState.boxes)return;
- const mt=$("#mTime");if(mt)mt.textContent=`${L("elapsed")} ${fmtDur(audio.currentTime)} · ${L("remaining")} ${fmtDur((audio.duration||0)-audio.currentTime)}`;
- const seek=$("#mSeek");if(seek&&audio.duration)seek.value=audio.currentTime/audio.duration*1000;
+ const me=$("#mElapsed");if(me)me.textContent=fmtDur(audio.currentTime);
+ const mr=$("#mRemain");if(mr)mr.textContent="-"+fmtDur((audio.duration||0)-audio.currentTime);
+ const seek=$("#mSeek");if(seek&&audio.duration){seek.value=audio.currentTime/audio.duration*1000;seek.style.setProperty("--fill",(audio.currentTime/audio.duration*100)+"%")}
  const ca=currentAyah();if(!ca)return;
  let targetPage=mushafState.page;
  for(let p=1;p<=604;p++){const[s,a]=mushafState.meta.pages[p-1];
