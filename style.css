@@ -132,3 +132,10 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .chk{width:24px;height:24px;accent-color:var(--primary);flex:none}
 .empty{text-align:center;padding:44px 20px;color:var(--muted)}
 @media (max-width:380px){.grid{gap:12px 6px}.appicon .tile{width:56px;height:56px}.clock .time{font-size:48px}}
+
+/* v22: player inside mushaf only; minimize arrow + mini pill */
+.mushaf .mhandle{background:transparent;color:#f3d98b;font-size:24px;line-height:1;padding:0 18px 2px}
+.mushaf .mbot.mini{margin:0 14px calc(14px + env(safe-area-inset-bottom));border-radius:28px;padding:8px 10px 8px 18px}
+.mushaf .mbot.mini .row{justify-content:flex-start}
+.mushaf .mbot.mini .grow{flex:1;min-width:0}
+#playerBar{display:none!important}
