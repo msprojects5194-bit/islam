@@ -6,26 +6,26 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const store={get(k,d){try{const v=localStorage.getItem("islam."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("islam."+k,JSON.stringify(v))}catch(e){}}};
 const S={lang:store.get("lang","ar"),theme:store.get("theme",0),loc:store.get("loc",{cc:"EG",country:"مصر",state:"القاهرة",lat:30.0444,lng:31.2357,tz:"Africa/Cairo"}),
  reciter:store.get("reciter",0),muezzin:store.get("muezzin","adhan"),adhanOn:store.get("adhanOn",true),preReminder:store.get("preReminder",true),prePrayers:store.get("prePrayers",{}),seq:store.get("seq",true),repeat:store.get("repeat",0),
- page:store.get("page",1),bookmark:store.get("bookmark",0),transLang:store.get("transLang","en.sahih")};
-const save=()=>{for(const k of["lang","theme","loc","reciter","muezzin","adhanOn","preReminder","prePrayers","seq","repeat","page","bookmark","transLang"])store.set(k,S[k])};
+ page:store.get("page",1),bookmark:store.get("bookmark",0),transLang:store.get("transLang","en.sahih"),homeOrder:store.get("homeOrder",null)};
+const save=()=>{for(const k of["lang","theme","loc","reciter","muezzin","adhanOn","preReminder","prePrayers","seq","repeat","page","bookmark","transLang","homeOrder"])store.set(k,S[k])};
 
 /* ---------- i18n (13 UI languages; religious texts stay in documented Arabic) ---------- */
 const LANGS=[["ar","العربية","rtl"],["en","English","ltr"],["fr","Français","ltr"],["ur","اردو","rtl"],["id","Bahasa Indonesia","ltr"],["tr","Türkçe","ltr"],["es","Español","ltr"],["de","Deutsch","ltr"],["bn","বাংলা","ltr"],["ru","Русский","ltr"],["zh","中文","ltr"],["hi","हिन्दी","ltr"],["ms","Bahasa Melayu","ltr"]];
-const KEYS=["home","quran","adhkar","prayer","hadith","live","misbaha","tafsir","translation","stories","downloads","sources","settings","nextPrayer","morning","evening","continueReading","themes","chooseTheme","back","search","play","pause","stop","next","prev","reciter","chooseReciter","downloadAll","deleteAll","selectAll","delete","confirmDelete","confirmDelete2","cancel","yes","surah","page","juz","bookmark","goPage","index","quality","auto","recommended","notInStream","mute","audioOnly","sleep","fullscreen","retry","watchYoutube","makkah","madinah","country","state","muezzin","adhanSound","language","about","all","sahihOnly","hasanUp","source","grade","virtue","reset","target","count","todayDone","prayerAdhkar","allChapters","sequential","repeat","elapsed","remaining","download","downloaded","listen","tafsirOf","meaningOf","saved","loading","error","noResults","chooseCountry","chooseState","preview","currentTheme","interface","fajr","sunrise","dhuhr","asr","maghrib","isha","sleepAdhkar","listenDhikr","stopListening","ttsUnavailable","listenOne","listenAll","resume","stopAll","preReminder","approachingPrayer","beforePrayer","minimizePlayer","expandPlayer"];
-const AR={home:"الرئيسية",quran:"القرآن",adhkar:"الأذكار",prayer:"الصلاة",hadith:"الحديث",live:"البث المباشر",misbaha:"المسبحة",tafsir:"التفسير",translation:"الترجمة",stories:"القصص",downloads:"التنزيلات",sources:"المصادر",settings:"الإعدادات",nextPrayer:"الصلاة القادمة",morning:"أذكار الصباح",evening:"أذكار المساء",continueReading:"متابعة القراءة",themes:"الواجهات",chooseTheme:"اختيار من 30 واجهة مختلفة",back:"رجوع",search:"بحث…",play:"تشغيل",pause:"إيقاف مؤقت",stop:"إيقاف",next:"التالي",prev:"السابق",reciter:"القارئ",chooseReciter:"اختر القارئ",downloadAll:"تحميل كل سور القارئ",deleteAll:"مسح الكل",selectAll:"تحديد الكل",delete:"مسح",confirmDelete:"متأكد من المسح؟",confirmDelete2:"تأكيد أخير: المسح نهائي ولا يمكن التراجع",cancel:"إلغاء",yes:"نعم، امسح",surah:"سورة",page:"الصفحة",juz:"الجزء",bookmark:"علامة مرجعية",goPage:"اذهب لصفحة",index:"الفهرس",quality:"الجودة",auto:"تلقائي",recommended:"موصى به",notInStream:"غير متاحة في البث الرسمي",mute:"كتم",audioOnly:"صوت فقط",sleep:"مؤقت النوم",fullscreen:"ملء الشاشة",retry:"إعادة المحاولة",watchYoutube:"المشاهدة على يوتيوب الرسمي",makkah:"مكة المكرمة",madinah:"المدينة المنورة",country:"البلد",state:"المحافظة / الولاية / الإمارة",muezzin:"المؤذن",adhanSound:"صوت الأذان",language:"لغة الواجهة",about:"عن البرنامج",all:"الكل",sahihOnly:"الصحيح فقط",hasanUp:"الحسن فأعلى",source:"المصدر",grade:"الدرجة",virtue:"الفضل",reset:"تصفير",target:"الهدف",count:"العدد",todayDone:"أُنجز اليوم",prayerAdhkar:"أذكار الصلاة",allChapters:"كل أبواب حصن المسلم",sequential:"متتالي",repeat:"تكرار",elapsed:"المنقضي",remaining:"المتبقي",download:"تحميل",downloaded:"تم التحميل",listen:"استماع",tafsirOf:"تفسير الآية",meaningOf:"ترجمة المعنى",saved:"تم الحفظ",loading:"جارٍ التحميل…",error:"حدث خطأ، حاول مرة أخرى",noResults:"لا توجد نتائج",chooseCountry:"اختر البلد",chooseState:"اختر المحافظة",preview:"سماع",currentTheme:"الواجهة الحالية",interface:"الواجهة",fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء",sleepAdhkar:"أذكار النوم",listenDhikr:"استماع للذكر",stopListening:"إيقاف الاستماع",ttsUnavailable:"النطق العربي غير متاح في هذا المتصفح",listenOne:"استماع لذكر واحد",listenAll:"استماع لكامل الأذكار",resume:"استئناف",stopAll:"إيقاف كامل",preReminder:"تنبيه قبل الصلاة بـ20 دقيقة",approachingPrayer:"اقتربت صلاة ",beforePrayer:"قبل صلاة ",minimizePlayer:"تصغير المشغّل",expandPlayer:"إظهار المشغّل"};
+const KEYS=["home","quran","adhkar","prayer","hadith","live","misbaha","tafsir","translation","stories","downloads","sources","settings","nextPrayer","morning","evening","continueReading","themes","chooseTheme","back","search","play","pause","stop","next","prev","reciter","chooseReciter","downloadAll","deleteAll","selectAll","delete","confirmDelete","confirmDelete2","cancel","yes","surah","page","juz","bookmark","goPage","index","quality","auto","recommended","notInStream","mute","audioOnly","sleep","fullscreen","retry","watchYoutube","makkah","madinah","country","state","muezzin","adhanSound","language","about","all","sahihOnly","hasanUp","source","grade","virtue","reset","target","count","todayDone","prayerAdhkar","allChapters","sequential","repeat","elapsed","remaining","download","downloaded","listen","tafsirOf","meaningOf","saved","loading","error","noResults","chooseCountry","chooseState","preview","currentTheme","interface","fajr","sunrise","dhuhr","asr","maghrib","isha","sleepAdhkar","listenDhikr","stopListening","ttsUnavailable","listenOne","listenAll","resume","stopAll","preReminder","approachingPrayer","beforePrayer","minimizePlayer","expandPlayer","ayah","reorder","nowPlaying","paused"];
+const AR={home:"الرئيسية",quran:"القرآن",adhkar:"الأذكار",prayer:"الصلاة",hadith:"الحديث",live:"البث المباشر",misbaha:"المسبحة",tafsir:"التفسير",translation:"الترجمة",stories:"القصص",downloads:"التنزيلات",sources:"المصادر",settings:"الإعدادات",nextPrayer:"الصلاة القادمة",morning:"أذكار الصباح",evening:"أذكار المساء",continueReading:"متابعة القراءة",themes:"الواجهات",chooseTheme:"اختيار من 30 واجهة مختلفة",back:"رجوع",search:"بحث…",play:"تشغيل",pause:"إيقاف مؤقت",stop:"إيقاف",next:"التالي",prev:"السابق",reciter:"القارئ",chooseReciter:"اختر القارئ",downloadAll:"تحميل كل سور القارئ",deleteAll:"مسح الكل",selectAll:"تحديد الكل",delete:"مسح",confirmDelete:"متأكد من المسح؟",confirmDelete2:"تأكيد أخير: المسح نهائي ولا يمكن التراجع",cancel:"إلغاء",yes:"نعم، امسح",surah:"سورة",page:"الصفحة",juz:"الجزء",bookmark:"علامة مرجعية",goPage:"اذهب لصفحة",index:"الفهرس",quality:"الجودة",auto:"تلقائي",recommended:"موصى به",notInStream:"غير متاحة في البث الرسمي",mute:"كتم",audioOnly:"صوت فقط",sleep:"مؤقت النوم",fullscreen:"ملء الشاشة",retry:"إعادة المحاولة",watchYoutube:"المشاهدة على يوتيوب الرسمي",makkah:"مكة المكرمة",madinah:"المدينة المنورة",country:"البلد",state:"المحافظة / الولاية / الإمارة",muezzin:"المؤذن",adhanSound:"صوت الأذان",language:"لغة الواجهة",about:"عن البرنامج",all:"الكل",sahihOnly:"الصحيح فقط",hasanUp:"الحسن فأعلى",source:"المصدر",grade:"الدرجة",virtue:"الفضل",reset:"تصفير",target:"الهدف",count:"العدد",todayDone:"أُنجز اليوم",prayerAdhkar:"أذكار الصلاة",allChapters:"كل أبواب حصن المسلم",sequential:"متتالي",repeat:"تكرار",elapsed:"المنقضي",remaining:"المتبقي",download:"تحميل",downloaded:"تم التحميل",listen:"استماع",tafsirOf:"تفسير الآية",meaningOf:"ترجمة المعنى",saved:"تم الحفظ",loading:"جارٍ التحميل…",error:"حدث خطأ، حاول مرة أخرى",noResults:"لا توجد نتائج",chooseCountry:"اختر البلد",chooseState:"اختر المحافظة",preview:"سماع",currentTheme:"الواجهة الحالية",interface:"الواجهة",fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء",sleepAdhkar:"أذكار النوم",listenDhikr:"استماع للذكر",stopListening:"إيقاف الاستماع",ttsUnavailable:"النطق العربي غير متاح في هذا المتصفح",listenOne:"استماع لذكر واحد",listenAll:"استماع لكامل الأذكار",resume:"استئناف",stopAll:"إيقاف كامل",preReminder:"تنبيه قبل الصلاة بـ20 دقيقة",approachingPrayer:"اقتربت صلاة ",beforePrayer:"قبل صلاة ",minimizePlayer:"تصغير المشغّل",expandPlayer:"إظهار المشغّل",ayah:"الآية",reorder:"اضغط مطولًا واسحب لترتيب الأيقونات",nowPlaying:"يُتلى الآن",paused:"متوقف مؤقتًا"};
 const TR={
-en:["Home","Quran","Adhkar","Prayer","Hadith","Live","Misbaha","Tafsir","Translation","Stories","Downloads","Sources","Settings","Next prayer","Morning adhkar","Evening adhkar","Continue reading","Interfaces","Choose from 30 interfaces","Back","Search…","Play","Pause","Stop","Next","Previous","Reciter","Choose reciter","Download all surahs","Delete all","Select all","Delete","Delete for sure?","Final confirmation: deletion is permanent","Cancel","Yes, delete","Surah","Page","Juz","Bookmark","Go to page","Index","Quality","Auto","Recommended","Not available in the official stream","Mute","Audio only","Sleep timer","Fullscreen","Retry","Watch on official YouTube","Makkah","Madinah","Country","State / Province","Muezzin","Adhan sound","Interface language","About","All","Sahih only","Hasan and above","Source","Grade","Virtue","Reset","Target","Count","Done today","Prayer adhkar","All Hisn al-Muslim chapters","Sequential","Repeat","Elapsed","Remaining","Download","Downloaded","Listen","Ayah tafsir","Meaning translation","Saved","Loading…","An error occurred, try again","No results","Choose country","Choose state","Preview","Current interface","Interface","Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha","Sleep adhkar","Listen to dhikr","Stop listening","Arabic speech is not available in this browser","Listen to one dhikr","Listen to all adhkar","Resume","Stop completely","Alert 20 minutes before prayer","Prayer is approaching: ","Before ","Minimize player","Show player"],
-fr:["Accueil","Coran","Adhkar","Prière","Hadith","Direct","Misbaha","Tafsir","Traduction","Histoires","Téléchargements","Sources","Réglages","Prochaine prière","Adhkar du matin","Adhkar du soir","Continuer la lecture","Interfaces","Choisir parmi 30 interfaces","Retour","Rechercher…","Lire","Pause","Arrêter","Suivant","Précédent","Récitateur","Choisir le récitateur","Tout télécharger","Tout supprimer","Tout sélectionner","Supprimer","Supprimer vraiment ?","Confirmation finale : suppression définitive","Annuler","Oui, supprimer","Sourate","Page","Juz","Signet","Aller à la page","Index","Qualité","Auto","Recommandé","Non disponible dans le flux officiel","Muet","Audio seul","Minuterie","Plein écran","Réessayer","YouTube officiel","La Mecque","Médine","Pays","État / Province","Muezzin","Son de l'adhan","Langue","À propos","Tout","Sahih seulement","Hasan et plus","Source","Degré","Mérite","Réinitialiser","Objectif","Compteur","Fait aujourd'hui","Adhkar de la prière","Tous les chapitres","Enchaîné","Répéter","Écoulé","Restant","Télécharger","Téléchargé","Écouter","Tafsir du verset","Sens traduit","Enregistré","Chargement…","Erreur, réessayez","Aucun résultat","Choisir le pays","Choisir l'état","Écouter","Interface actuelle","Interface","Fajr","Lever du soleil","Dhuhr","Asr","Maghrib","Isha","Adhkar du sommeil","Écouter l'invocation","Arrêter l'écoute","La synthèse vocale arabe n'est pas disponible dans ce navigateur","Écouter une invocation","Écouter toutes les invocations","Reprendre","Arrêt complet","Alerte 20 minutes avant la prière","La prière approche : ","Avant ","Réduire le lecteur","Afficher le lecteur"],
-ur:["ہوم","قرآن","اذکار","نماز","حدیث","براہ راست","تسبیح","تفسیر","ترجمہ","قصے","ڈاؤن لوڈز","مصادر","ترتیبات","اگلی نماز","صبح کے اذکار","شام کے اذکار","تلاوت جاری رکھیں","انٹرفیس","30 انٹرفیس میں سے منتخب کریں","واپس","تلاش…","چلائیں","روکیں","بند کریں","اگلا","پچھلا","قاری","قاری منتخب کریں","تمام سورتیں ڈاؤن لوڈ کریں","سب حذف کریں","سب منتخب کریں","حذف کریں","کیا واقعی حذف کریں؟","آخری تصدیق: حذف مستقل ہے","منسوخ","ہاں، حذف کریں","سورت","صفحہ","پارہ","نشان","صفحے پر جائیں","فہرست","معیار","خودکار","تجویز کردہ","سرکاری نشریات میں دستیاب نہیں","خاموش","صرف آواز","نیند ٹائمر","فل اسکرین","دوبارہ کوشش","سرکاری یوٹیوب","مکہ مکرمہ","مدینہ منورہ","ملک","صوبہ / ریاست","مؤذن","اذان کی آواز","زبان","تعارف","سب","صرف صحیح","حسن اور اوپر","مصدر","درجہ","فضیلت","ری سیٹ","ہدف","گنتی","آج مکمل","نماز کے اذکار","حصن المسلم کے تمام ابواب","مسلسل","دہرائیں","گزرا ہوا","باقی","ڈاؤن لوڈ","ڈاؤن لوڈ ہو گیا","سنیں","آیت کی تفسیر","معنی کا ترجمہ","محفوظ ہو گیا","لوڈ ہو رہا ہے…","خرابی، دوبارہ کوشش کریں","کوئی نتیجہ نہیں","ملک منتخب کریں","صوبہ منتخب کریں","سنیں","موجودہ انٹرفیس","انٹرفیس","فجر","طلوع آفتاب","ظہر","عصر","مغرب","عشاء","سونے کے اذکار","ذکر سنیں","سننا بند کریں","اس براؤزر میں عربی آواز دستیاب نہیں","ایک ذکر سنیں","تمام اذکار سنیں","جاری رکھیں","مکمل بند کریں","نماز سے 20 منٹ پہلے اطلاع","نماز کا وقت قریب ہے: ","سے پہلے ","پلیئر چھوٹا کریں","پلیئر دکھائیں"],
-id:["Beranda","Quran","Zikir","Salat","Hadis","Siaran Langsung","Tasbih","Tafsir","Terjemahan","Kisah","Unduhan","Sumber","Pengaturan","Salat berikutnya","Zikir pagi","Zikir petang","Lanjutkan membaca","Antarmuka","Pilih dari 30 antarmuka","Kembali","Cari…","Putar","Jeda","Berhenti","Berikutnya","Sebelumnya","Qari","Pilih qari","Unduh semua surah","Hapus semua","Pilih semua","Hapus","Yakin hapus?","Konfirmasi akhir: penghapusan permanen","Batal","Ya, hapus","Surah","Halaman","Juz","Penanda","Ke halaman","Indeks","Kualitas","Otomatis","Disarankan","Tidak tersedia di siaran resmi","Bisukan","Audio saja","Timer tidur","Layar penuh","Coba lagi","YouTube resmi","Makkah","Madinah","Negara","Provinsi / Negara bagian","Muazin","Suara azan","Bahasa","Tentang","Semua","Sahih saja","Hasan ke atas","Sumber","Derajat","Keutamaan","Atur ulang","Target","Hitungan","Selesai hari ini","Zikir salat","Semua bab Hisnul Muslim","Berurutan","Ulangi","Berlalu","Tersisa","Unduh","Terunduh","Dengarkan","Tafsir ayat","Terjemahan makna","Tersimpan","Memuat…","Terjadi kesalahan, coba lagi","Tidak ada hasil","Pilih negara","Pilih provinsi","Dengar","Antarmuka saat ini","Antarmuka","Subuh","Terbit","Zuhur","Asar","Magrib","Isya","Zikir tidur","Dengarkan zikir","Berhenti mendengarkan","Suara bahasa Arab tidak tersedia di browser ini","Dengarkan satu zikir","Dengarkan semua zikir","Lanjutkan","Berhenti sepenuhnya","Pengingat 20 menit sebelum salat","Waktu salat mendekat: ","Sebelum ","Perkecil pemutar","Tampilkan pemutar"],
-tr:["Ana Sayfa","Kur'an","Zikirler","Namaz","Hadis","Canlı Yayın","Tesbih","Tefsir","Çeviri","Kıssalar","İndirilenler","Kaynaklar","Ayarlar","Sonraki namaz","Sabah zikirleri","Akşam zikirleri","Okumaya devam et","Arayüzler","30 arayüzden seç","Geri","Ara…","Oynat","Duraklat","Durdur","Sonraki","Önceki","Okuyucu","Okuyucu seç","Tüm sureleri indir","Tümünü sil","Tümünü seç","Sil","Silmek istiyor musunuz?","Son onay: silme kalıcıdır","İptal","Evet, sil","Sure","Sayfa","Cüz","Yer işareti","Sayfaya git","Fihrist","Kalite","Otomatik","Önerilen","Resmi yayında yok","Sessiz","Sadece ses","Uyku zamanlayıcı","Tam ekran","Tekrar dene","Resmi YouTube","Mekke","Medine","Ülke","İl / Eyalet","Müezzin","Ezan sesi","Dil","Hakkında","Tümü","Sadece sahih","Hasen ve üzeri","Kaynak","Derece","Fazilet","Sıfırla","Hedef","Sayaç","Bugün tamamlandı","Namaz zikirleri","Hisnü'l-Müslim'in tüm bölümleri","Ardışık","Tekrar","Geçen","Kalan","İndir","İndirildi","Dinle","Ayet tefsiri","Meâl çevirisi","Kaydedildi","Yükleniyor…","Hata oluştu, tekrar deneyin","Sonuç yok","Ülke seç","İl seç","Dinle","Geçerli arayüz","Arayüz","İmsak","Güneş","Öğle","İkindi","Akşam","Yatsı","Uyku zikirleri","Zikri dinle","Dinlemeyi durdur","Bu tarayıcıda Arapça seslendirme yok","Tek zikir dinle","Tüm zikirleri dinle","Devam et","Tamamen durdur","Namazdan 20 dakika önce uyarı","Namaz vakti yaklaşıyor: "," öncesi ","Oynatıcıyı küçült","Oynatıcıyı göster"],
-es:["Inicio","Corán","Adhkar","Oración","Hadiz","En vivo","Misbaha","Tafsir","Traducción","Historias","Descargas","Fuentes","Ajustes","Próxima oración","Adhkar de la mañana","Adhkar de la tarde","Seguir leyendo","Interfaces","Elige entre 30 interfaces","Atrás","Buscar…","Reproducir","Pausa","Detener","Siguiente","Anterior","Recitador","Elegir recitador","Descargar todas las suras","Borrar todo","Seleccionar todo","Borrar","¿Borrar seguro?","Confirmación final: borrado permanente","Cancelar","Sí, borrar","Sura","Página","Yuz","Marcador","Ir a la página","Índice","Calidad","Automática","Recomendada","No disponible en la emisión oficial","Silencio","Solo audio","Temporizador","Pantalla completa","Reintentar","YouTube oficial","La Meca","Medina","País","Estado / Provincia","Almuédano","Sonido del adhan","Idioma","Acerca de","Todo","Solo sahih","Hasan o superior","Fuente","Grado","Virtud","Reiniciar","Meta","Cuenta","Hecho hoy","Adhkar de la oración","Todos los capítulos","Continuo","Repetir","Transcurrido","Restante","Descargar","Descargado","Escuchar","Tafsir del versículo","Traducción del sentido","Guardado","Cargando…","Error, inténtalo de nuevo","Sin resultados","Elegir país","Elegir estado","Escuchar","Interfaz actual","Interfaz","Fajr","Amanecer","Dhuhr","Asr","Magrib","Isha","Adhkar del sueño","Escuchar la invocación","Detener la escucha","La voz en árabe no está disponible en este navegador","Escuchar una invocación","Escuchar todas las invocaciones","Reanudar","Detener por completo","Aviso 20 minutos antes de la oración","Se acerca la oración: ","Antes de ","Minimizar reproductor","Mostrar reproductor"],
-de:["Start","Koran","Adhkar","Gebet","Hadith","Live","Misbaha","Tafsir","Übersetzung","Geschichten","Downloads","Quellen","Einstellungen","Nächstes Gebet","Morgen-Adhkar","Abend-Adhkar","Weiterlesen","Oberflächen","Aus 30 Oberflächen wählen","Zurück","Suchen…","Abspielen","Pause","Stopp","Weiter","Zurück","Rezitator","Rezitator wählen","Alle Suren laden","Alle löschen","Alle auswählen","Löschen","Wirklich löschen?","Letzte Bestätigung: Löschen ist endgültig","Abbrechen","Ja, löschen","Sure","Seite","Dschuz","Lesezeichen","Zu Seite","Index","Qualität","Automatisch","Empfohlen","Im offiziellen Stream nicht verfügbar","Stumm","Nur Audio","Schlaftimer","Vollbild","Erneut versuchen","Offizielles YouTube","Mekka","Medina","Land","Bundesland / Provinz","Muezzin","Adhan-Ton","Sprache","Über","Alle","Nur sahih","Hasan und höher","Quelle","Grad","Vorzug","Zurücksetzen","Ziel","Zähler","Heute erledigt","Gebets-Adhkar","Alle Kapitel von Hisn al-Muslim","Fortlaufend","Wiederholen","Vergangen","Verbleibend","Herunterladen","Heruntergeladen","Anhören","Vers-Tafsir","Bedeutungsübersetzung","Gespeichert","Lädt…","Fehler, bitte erneut versuchen","Keine Ergebnisse","Land wählen","Provinz wählen","Anhören","Aktuelle Oberfläche","Oberfläche","Fadschr","Sonnenaufgang","Dhuhr","Asr","Maghrib","Ischa","Schlaf-Adhkar","Dhikr anhören","Anhören stoppen","Arabische Sprachausgabe in diesem Browser nicht verfügbar","Ein Dhikr anhören","Alle Dhikr anhören","Fortsetzen","Ganz stoppen","Hinweis 20 Minuten vor dem Gebet","Gebetszeit naht: ","Vor ","Player minimieren","Player anzeigen"],
-bn:["হোম","কুরআন","আযকার","নামাজ","হাদিস","লাইভ","তাসবিহ","তাফসির","অনুবাদ","কাহিনি","ডাউনলোড","উৎস","সেটিংস","পরবর্তী নামাজ","সকালের আযকার","সন্ধ্যার আযকার","পড়া চালিয়ে যান","ইন্টারফেস","৩০টি ইন্টারফেস থেকে বেছে নিন","ফিরুন","খুঁজুন…","চালান","বিরতি","বন্ধ","পরবর্তী","আগের","ক্বারী","ক্বারী বেছে নিন","সব সূরা ডাউনলোড","সব মুছুন","সব নির্বাচন","মুছুন","নিশ্চিত মুছবেন?","চূড়ান্ত নিশ্চিতকরণ: মুছে ফেলা স্থায়ী","বাতিল","হ্যাঁ, মুছুন","সূরা","পৃষ্ঠা","পারা","বুকমার্ক","পৃষ্ঠায় যান","সূচি","মান","স্বয়ংক্রিয়","প্রস্তাবিত","অফিসিয়াল সম্প্রচারে নেই","নীরব","শুধু অডিও","স্লিপ টাইমার","ফুলস্ক্রিন","আবার চেষ্টা","অফিসিয়াল ইউটিউব","মক্কা","মদিনা","দেশ","রাজ্য / প্রদেশ","মুয়াজ্জিন","আযানের শব্দ","ভাষা","সম্পর্কে","সব","শুধু সহিহ","হাসান ও তার ঊর্ধ্বে","উৎস","মান","ফজিলত","রিসেট","লক্ষ্য","গণনা","আজ সম্পন্ন","নামাজের আযকার","হিসনুল মুসলিমের সব অধ্যায়","ধারাবাহিক","পুনরাবৃত্তি","অতিবাহিত","বাকি","ডাউনলোড","ডাউনলোড হয়েছে","শুনুন","আয়াতের তাফসির","অর্থের অনুবাদ","সংরক্ষিত","লোড হচ্ছে…","ত্রুটি, আবার চেষ্টা করুন","কোনো ফলাফল নেই","দেশ বেছে নিন","রাজ্য বেছে নিন","শুনুন","বর্তমান ইন্টারফেস","ইন্টারফেস","ফজর","সূর্যোদয়","যোহর","আসর","মাগরিব","ইশা","ঘুমের আযকার","যিকর শুনুন","শোনা বন্ধ করুন","এই ব্রাউজারে আরবি কণ্ঠ উপলব্ধ নয়","একটি যিকর শুনুন","সব যিকর শুনুন","আবার শুরু","সম্পূর্ণ বন্ধ","নামাজের ২০ মিনিট আগে সতর্কতা","নামাজের সময় ঘনিয়ে এসেছে: ","আগে ","প্লেয়ার ছোট করুন","প্লেয়ার দেখান"],
-ru:["Главная","Коран","Азкары","Намаз","Хадисы","Прямой эфир","Мисбаха","Тафсир","Перевод","Истории","Загрузки","Источники","Настройки","Следующий намаз","Утренние азкары","Вечерние азкары","Продолжить чтение","Интерфейсы","Выбрать из 30 интерфейсов","Назад","Поиск…","Играть","Пауза","Стоп","Далее","Назад","Чтец","Выбрать чтеца","Скачать все суры","Удалить всё","Выбрать всё","Удалить","Точно удалить?","Последнее подтверждение: удаление навсегда","Отмена","Да, удалить","Сура","Страница","Джуз","Закладка","К странице","Оглавление","Качество","Авто","Рекомендуется","Нет в официальном эфире","Без звука","Только аудио","Таймер сна","Во весь экран","Повторить","Официальный YouTube","Мекка","Медина","Страна","Область / штат","Муэдзин","Звук азана","Язык","О программе","Все","Только сахих","Хасан и выше","Источник","Степень","Достоинство","Сброс","Цель","Счёт","Сделано сегодня","Азкары намаза","Все главы Хисн аль-Муслим","Подряд","Повтор","Прошло","Осталось","Скачать","Скачано","Слушать","Тафсир аята","Перевод смысла","Сохранено","Загрузка…","Ошибка, попробуйте снова","Нет результатов","Выбрать страну","Выбрать область","Слушать","Текущий интерфейс","Интерфейс","Фаджр","Восход","Зухр","Аср","Магриб","Иша","Азкары перед сном","Слушать азкар","Остановить прослушивание","Арабская озвучка недоступна в этом браузере","Слушать один азкар","Слушать все азкары","Продолжить","Полная остановка","Напоминание за 20 минут до намаза","Приближается намаз: ","Перед ","Свернуть плеер","Показать плеер"],
-zh:["主页","古兰经","赞词","礼拜","圣训","直播","念珠","经注","译文","故事","下载","来源","设置","下一次礼拜","晨间赞词","晚间赞词","继续阅读","界面","从30种界面中选择","返回","搜索…","播放","暂停","停止","下一个","上一个","诵读者","选择诵读者","下载全部章节","全部删除","全选","删除","确定删除吗？","最后确认：删除不可恢复","取消","是，删除","章","页","卷","书签","转到页","目录","画质","自动","推荐","官方直播中不可用","静音","仅音频","睡眠定时","全屏","重试","官方YouTube","麦加","麦地那","国家","省 / 州","宣礼员","宣礼声","语言","关于","全部","仅可靠圣训","良好及以上","来源","等级","功德","重置","目标","计数","今日完成","礼拜赞词","《穆斯林的堡垒》全部章节","连续播放","重复","已播放","剩余","下载","已下载","收听","节文经注","意义译文","已保存","加载中…","出错，请重试","无结果","选择国家","选择省份","试听","当前界面","界面","晨礼","日出","晌礼","晡礼","昏礼","宵礼","睡前赞词","聆听赞词","停止聆听","此浏览器不支持阿拉伯语语音","聆听一条赞词","聆听全部赞词","继续","完全停止","礼拜前20分钟提醒","礼拜时间临近：","之前 ","收起播放器","显示播放器"],
-hi:["होम","क़ुरआन","अज़कार","नमाज़","हदीस","लाइव","तस्बीह","तफ़सीर","अनुवाद","क़िस्से","डाउनलोड","स्रोत","सेटिंग्स","अगली नमाज़","सुबह के अज़कार","शाम के अज़कार","पढ़ना जारी रखें","इंटरफ़ेस","30 इंटरफ़ेस में से चुनें","वापस","खोजें…","चलाएँ","रोकें","बंद करें","अगला","पिछला","क़ारी","क़ारी चुनें","सभी सूरह डाउनलोड करें","सब हटाएँ","सब चुनें","हटाएँ","क्या सचमुच हटाएँ?","अंतिम पुष्टि: हटाना स्थायी है","रद्द करें","हाँ, हटाएँ","सूरह","पृष्ठ","पारा","बुकमार्क","पृष्ठ पर जाएँ","सूची","गुणवत्ता","स्वचालित","अनुशंसित","आधिकारिक प्रसारण में उपलब्ध नहीं","मौन","केवल ऑडियो","स्लीप टाइमर","फ़ुलस्क्रीन","फिर कोशिश करें","आधिकारिक YouTube","मक्का","मदीना","देश","राज्य / प्रांत","मुअज़्ज़िन","अज़ान की आवाज़","भाषा","परिचय","सभी","केवल सहीह","हसन और ऊपर","स्रोत","दर्जा","फ़ज़ीलत","रीसेट","लक्ष्य","गिनती","आज पूरा","नमाज़ के अज़कार","हिस्नुल मुस्लिम के सभी अध्याय","लगातार","दोहराएँ","बीता हुआ","शेष","डाउनलोड","डाउनलोड हो गया","सुनें","आयत की तफ़सीर","अर्थ का अनुवाद","सहेजा गया","लोड हो रहा है…","त्रुटि, फिर कोशिश करें","कोई परिणाम नहीं","देश चुनें","राज्य चुनें","सुनें","वर्तमान इंटरफ़ेस","इंटरफ़ेस","फ़ज्र","सूर्योदय","ज़ुहर","अस्र","मग़रिब","इशा","सोने के अज़कार","ज़िक्र सुनें","सुनना बंद करें","इस ब्राउज़र में अरबी आवाज़ उपलब्ध नहीं","एक ज़िक्र सुनें","सभी अज़कार सुनें","जारी रखें","पूरी तरह बंद करें","नमाज़ से 20 मिनट पहले सूचना","नमाज़ का समय क़रीब है: ","से पहले ","प्लेयर छोटा करें","प्लेयर दिखाएँ"],
-ms:["Laman Utama","Al-Quran","Zikir","Solat","Hadis","Siaran Langsung","Tasbih","Tafsir","Terjemahan","Kisah","Muat Turun","Sumber","Tetapan","Solat seterusnya","Zikir pagi","Zikir petang","Teruskan membaca","Antara Muka","Pilih daripada 30 antara muka","Kembali","Cari…","Main","Jeda","Berhenti","Seterusnya","Sebelumnya","Qari","Pilih qari","Muat turun semua surah","Padam semua","Pilih semua","Padam","Pasti padam?","Pengesahan akhir: pemadaman kekal","Batal","Ya, padam","Surah","Halaman","Juzuk","Penanda buku","Ke halaman","Indeks","Kualiti","Auto","Disyorkan","Tidak tersedia dalam siaran rasmi","Senyap","Audio sahaja","Pemasa tidur","Skrin penuh","Cuba lagi","YouTube rasmi","Makkah","Madinah","Negara","Negeri / Wilayah","Muazin","Bunyi azan","Bahasa","Perihal","Semua","Sahih sahaja","Hasan ke atas","Sumber","Darjat","Kelebihan","Set semula","Sasaran","Kiraan","Siap hari ini","Zikir solat","Semua bab Hisnul Muslim","Berturutan","Ulang","Berlalu","Baki","Muat turun","Dimuat turun","Dengar","Tafsir ayat","Terjemahan makna","Disimpan","Memuatkan…","Ralat, cuba lagi","Tiada hasil","Pilih negara","Pilih negeri","Dengar","Antara muka semasa","Antara muka","Subuh","Terbit matahari","Zohor","Asar","Maghrib","Isyak","Zikir tidur","Dengar zikir","Berhenti mendengar","Suara Arab tidak tersedia dalam pelayar ini","Dengar satu zikir","Dengar semua zikir","Sambung","Berhenti sepenuhnya","Peringatan 20 minit sebelum solat","Waktu solat semakin hampir: ","Sebelum ","Kecilkan pemain","Tunjukkan pemain"]};
+en:["Home","Quran","Adhkar","Prayer","Hadith","Live","Misbaha","Tafsir","Translation","Stories","Downloads","Sources","Settings","Next prayer","Morning adhkar","Evening adhkar","Continue reading","Interfaces","Choose from 30 interfaces","Back","Search…","Play","Pause","Stop","Next","Previous","Reciter","Choose reciter","Download all surahs","Delete all","Select all","Delete","Delete for sure?","Final confirmation: deletion is permanent","Cancel","Yes, delete","Surah","Page","Juz","Bookmark","Go to page","Index","Quality","Auto","Recommended","Not available in the official stream","Mute","Audio only","Sleep timer","Fullscreen","Retry","Watch on official YouTube","Makkah","Madinah","Country","State / Province","Muezzin","Adhan sound","Interface language","About","All","Sahih only","Hasan and above","Source","Grade","Virtue","Reset","Target","Count","Done today","Prayer adhkar","All Hisn al-Muslim chapters","Sequential","Repeat","Elapsed","Remaining","Download","Downloaded","Listen","Ayah tafsir","Meaning translation","Saved","Loading…","An error occurred, try again","No results","Choose country","Choose state","Preview","Current interface","Interface","Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha","Sleep adhkar","Listen to dhikr","Stop listening","Arabic speech is not available in this browser","Listen to one dhikr","Listen to all adhkar","Resume","Stop completely","Alert 20 minutes before prayer","Prayer is approaching: ","Before ","Minimize player","Show player","Ayah","Long-press and drag to reorder icons","Now playing","Paused"],
+fr:["Accueil","Coran","Adhkar","Prière","Hadith","Direct","Misbaha","Tafsir","Traduction","Histoires","Téléchargements","Sources","Réglages","Prochaine prière","Adhkar du matin","Adhkar du soir","Continuer la lecture","Interfaces","Choisir parmi 30 interfaces","Retour","Rechercher…","Lire","Pause","Arrêter","Suivant","Précédent","Récitateur","Choisir le récitateur","Tout télécharger","Tout supprimer","Tout sélectionner","Supprimer","Supprimer vraiment ?","Confirmation finale : suppression définitive","Annuler","Oui, supprimer","Sourate","Page","Juz","Signet","Aller à la page","Index","Qualité","Auto","Recommandé","Non disponible dans le flux officiel","Muet","Audio seul","Minuterie","Plein écran","Réessayer","YouTube officiel","La Mecque","Médine","Pays","État / Province","Muezzin","Son de l'adhan","Langue","À propos","Tout","Sahih seulement","Hasan et plus","Source","Degré","Mérite","Réinitialiser","Objectif","Compteur","Fait aujourd'hui","Adhkar de la prière","Tous les chapitres","Enchaîné","Répéter","Écoulé","Restant","Télécharger","Téléchargé","Écouter","Tafsir du verset","Sens traduit","Enregistré","Chargement…","Erreur, réessayez","Aucun résultat","Choisir le pays","Choisir l'état","Écouter","Interface actuelle","Interface","Fajr","Lever du soleil","Dhuhr","Asr","Maghrib","Isha","Adhkar du sommeil","Écouter l'invocation","Arrêter l'écoute","La synthèse vocale arabe n'est pas disponible dans ce navigateur","Écouter une invocation","Écouter toutes les invocations","Reprendre","Arrêt complet","Alerte 20 minutes avant la prière","La prière approche : ","Avant ","Réduire le lecteur","Afficher le lecteur","Verset","Appui long et glisser pour réorganiser","Lecture en cours","En pause"],
+ur:["ہوم","قرآن","اذکار","نماز","حدیث","براہ راست","تسبیح","تفسیر","ترجمہ","قصے","ڈاؤن لوڈز","مصادر","ترتیبات","اگلی نماز","صبح کے اذکار","شام کے اذکار","تلاوت جاری رکھیں","انٹرفیس","30 انٹرفیس میں سے منتخب کریں","واپس","تلاش…","چلائیں","روکیں","بند کریں","اگلا","پچھلا","قاری","قاری منتخب کریں","تمام سورتیں ڈاؤن لوڈ کریں","سب حذف کریں","سب منتخب کریں","حذف کریں","کیا واقعی حذف کریں؟","آخری تصدیق: حذف مستقل ہے","منسوخ","ہاں، حذف کریں","سورت","صفحہ","پارہ","نشان","صفحے پر جائیں","فہرست","معیار","خودکار","تجویز کردہ","سرکاری نشریات میں دستیاب نہیں","خاموش","صرف آواز","نیند ٹائمر","فل اسکرین","دوبارہ کوشش","سرکاری یوٹیوب","مکہ مکرمہ","مدینہ منورہ","ملک","صوبہ / ریاست","مؤذن","اذان کی آواز","زبان","تعارف","سب","صرف صحیح","حسن اور اوپر","مصدر","درجہ","فضیلت","ری سیٹ","ہدف","گنتی","آج مکمل","نماز کے اذکار","حصن المسلم کے تمام ابواب","مسلسل","دہرائیں","گزرا ہوا","باقی","ڈاؤن لوڈ","ڈاؤن لوڈ ہو گیا","سنیں","آیت کی تفسیر","معنی کا ترجمہ","محفوظ ہو گیا","لوڈ ہو رہا ہے…","خرابی، دوبارہ کوشش کریں","کوئی نتیجہ نہیں","ملک منتخب کریں","صوبہ منتخب کریں","سنیں","موجودہ انٹرفیس","انٹرفیس","فجر","طلوع آفتاب","ظہر","عصر","مغرب","عشاء","سونے کے اذکار","ذکر سنیں","سننا بند کریں","اس براؤزر میں عربی آواز دستیاب نہیں","ایک ذکر سنیں","تمام اذکار سنیں","جاری رکھیں","مکمل بند کریں","نماز سے 20 منٹ پہلے اطلاع","نماز کا وقت قریب ہے: ","سے پہلے ","پلیئر چھوٹا کریں","پلیئر دکھائیں","آیت","آئیکن ترتیب دینے کے لیے دیر تک دبا کر کھینچیں","اب تلاوت ہو رہی ہے","رکا ہوا"],
+id:["Beranda","Quran","Zikir","Salat","Hadis","Siaran Langsung","Tasbih","Tafsir","Terjemahan","Kisah","Unduhan","Sumber","Pengaturan","Salat berikutnya","Zikir pagi","Zikir petang","Lanjutkan membaca","Antarmuka","Pilih dari 30 antarmuka","Kembali","Cari…","Putar","Jeda","Berhenti","Berikutnya","Sebelumnya","Qari","Pilih qari","Unduh semua surah","Hapus semua","Pilih semua","Hapus","Yakin hapus?","Konfirmasi akhir: penghapusan permanen","Batal","Ya, hapus","Surah","Halaman","Juz","Penanda","Ke halaman","Indeks","Kualitas","Otomatis","Disarankan","Tidak tersedia di siaran resmi","Bisukan","Audio saja","Timer tidur","Layar penuh","Coba lagi","YouTube resmi","Makkah","Madinah","Negara","Provinsi / Negara bagian","Muazin","Suara azan","Bahasa","Tentang","Semua","Sahih saja","Hasan ke atas","Sumber","Derajat","Keutamaan","Atur ulang","Target","Hitungan","Selesai hari ini","Zikir salat","Semua bab Hisnul Muslim","Berurutan","Ulangi","Berlalu","Tersisa","Unduh","Terunduh","Dengarkan","Tafsir ayat","Terjemahan makna","Tersimpan","Memuat…","Terjadi kesalahan, coba lagi","Tidak ada hasil","Pilih negara","Pilih provinsi","Dengar","Antarmuka saat ini","Antarmuka","Subuh","Terbit","Zuhur","Asar","Magrib","Isya","Zikir tidur","Dengarkan zikir","Berhenti mendengarkan","Suara bahasa Arab tidak tersedia di browser ini","Dengarkan satu zikir","Dengarkan semua zikir","Lanjutkan","Berhenti sepenuhnya","Pengingat 20 menit sebelum salat","Waktu salat mendekat: ","Sebelum ","Perkecil pemutar","Tampilkan pemutar","Ayat","Tekan lama dan seret untuk mengatur ikon","Sedang diputar","Dijeda"],
+tr:["Ana Sayfa","Kur'an","Zikirler","Namaz","Hadis","Canlı Yayın","Tesbih","Tefsir","Çeviri","Kıssalar","İndirilenler","Kaynaklar","Ayarlar","Sonraki namaz","Sabah zikirleri","Akşam zikirleri","Okumaya devam et","Arayüzler","30 arayüzden seç","Geri","Ara…","Oynat","Duraklat","Durdur","Sonraki","Önceki","Okuyucu","Okuyucu seç","Tüm sureleri indir","Tümünü sil","Tümünü seç","Sil","Silmek istiyor musunuz?","Son onay: silme kalıcıdır","İptal","Evet, sil","Sure","Sayfa","Cüz","Yer işareti","Sayfaya git","Fihrist","Kalite","Otomatik","Önerilen","Resmi yayında yok","Sessiz","Sadece ses","Uyku zamanlayıcı","Tam ekran","Tekrar dene","Resmi YouTube","Mekke","Medine","Ülke","İl / Eyalet","Müezzin","Ezan sesi","Dil","Hakkında","Tümü","Sadece sahih","Hasen ve üzeri","Kaynak","Derece","Fazilet","Sıfırla","Hedef","Sayaç","Bugün tamamlandı","Namaz zikirleri","Hisnü'l-Müslim'in tüm bölümleri","Ardışık","Tekrar","Geçen","Kalan","İndir","İndirildi","Dinle","Ayet tefsiri","Meâl çevirisi","Kaydedildi","Yükleniyor…","Hata oluştu, tekrar deneyin","Sonuç yok","Ülke seç","İl seç","Dinle","Geçerli arayüz","Arayüz","İmsak","Güneş","Öğle","İkindi","Akşam","Yatsı","Uyku zikirleri","Zikri dinle","Dinlemeyi durdur","Bu tarayıcıda Arapça seslendirme yok","Tek zikir dinle","Tüm zikirleri dinle","Devam et","Tamamen durdur","Namazdan 20 dakika önce uyarı","Namaz vakti yaklaşıyor: "," öncesi ","Oynatıcıyı küçült","Oynatıcıyı göster","Ayet","Simgeleri sıralamak için basılı tutup sürükleyin","Şimdi çalıyor","Duraklatıldı"],
+es:["Inicio","Corán","Adhkar","Oración","Hadiz","En vivo","Misbaha","Tafsir","Traducción","Historias","Descargas","Fuentes","Ajustes","Próxima oración","Adhkar de la mañana","Adhkar de la tarde","Seguir leyendo","Interfaces","Elige entre 30 interfaces","Atrás","Buscar…","Reproducir","Pausa","Detener","Siguiente","Anterior","Recitador","Elegir recitador","Descargar todas las suras","Borrar todo","Seleccionar todo","Borrar","¿Borrar seguro?","Confirmación final: borrado permanente","Cancelar","Sí, borrar","Sura","Página","Yuz","Marcador","Ir a la página","Índice","Calidad","Automática","Recomendada","No disponible en la emisión oficial","Silencio","Solo audio","Temporizador","Pantalla completa","Reintentar","YouTube oficial","La Meca","Medina","País","Estado / Provincia","Almuédano","Sonido del adhan","Idioma","Acerca de","Todo","Solo sahih","Hasan o superior","Fuente","Grado","Virtud","Reiniciar","Meta","Cuenta","Hecho hoy","Adhkar de la oración","Todos los capítulos","Continuo","Repetir","Transcurrido","Restante","Descargar","Descargado","Escuchar","Tafsir del versículo","Traducción del sentido","Guardado","Cargando…","Error, inténtalo de nuevo","Sin resultados","Elegir país","Elegir estado","Escuchar","Interfaz actual","Interfaz","Fajr","Amanecer","Dhuhr","Asr","Magrib","Isha","Adhkar del sueño","Escuchar la invocación","Detener la escucha","La voz en árabe no está disponible en este navegador","Escuchar una invocación","Escuchar todas las invocaciones","Reanudar","Detener por completo","Aviso 20 minutos antes de la oración","Se acerca la oración: ","Antes de ","Minimizar reproductor","Mostrar reproductor","Aya","Mantén pulsado y arrastra para ordenar","Reproduciendo","En pausa"],
+de:["Start","Koran","Adhkar","Gebet","Hadith","Live","Misbaha","Tafsir","Übersetzung","Geschichten","Downloads","Quellen","Einstellungen","Nächstes Gebet","Morgen-Adhkar","Abend-Adhkar","Weiterlesen","Oberflächen","Aus 30 Oberflächen wählen","Zurück","Suchen…","Abspielen","Pause","Stopp","Weiter","Zurück","Rezitator","Rezitator wählen","Alle Suren laden","Alle löschen","Alle auswählen","Löschen","Wirklich löschen?","Letzte Bestätigung: Löschen ist endgültig","Abbrechen","Ja, löschen","Sure","Seite","Dschuz","Lesezeichen","Zu Seite","Index","Qualität","Automatisch","Empfohlen","Im offiziellen Stream nicht verfügbar","Stumm","Nur Audio","Schlaftimer","Vollbild","Erneut versuchen","Offizielles YouTube","Mekka","Medina","Land","Bundesland / Provinz","Muezzin","Adhan-Ton","Sprache","Über","Alle","Nur sahih","Hasan und höher","Quelle","Grad","Vorzug","Zurücksetzen","Ziel","Zähler","Heute erledigt","Gebets-Adhkar","Alle Kapitel von Hisn al-Muslim","Fortlaufend","Wiederholen","Vergangen","Verbleibend","Herunterladen","Heruntergeladen","Anhören","Vers-Tafsir","Bedeutungsübersetzung","Gespeichert","Lädt…","Fehler, bitte erneut versuchen","Keine Ergebnisse","Land wählen","Provinz wählen","Anhören","Aktuelle Oberfläche","Oberfläche","Fadschr","Sonnenaufgang","Dhuhr","Asr","Maghrib","Ischa","Schlaf-Adhkar","Dhikr anhören","Anhören stoppen","Arabische Sprachausgabe in diesem Browser nicht verfügbar","Ein Dhikr anhören","Alle Dhikr anhören","Fortsetzen","Ganz stoppen","Hinweis 20 Minuten vor dem Gebet","Gebetszeit naht: ","Vor ","Player minimieren","Player anzeigen","Vers","Lang drücken und ziehen zum Sortieren","Wird abgespielt","Pausiert"],
+bn:["হোম","কুরআন","আযকার","নামাজ","হাদিস","লাইভ","তাসবিহ","তাফসির","অনুবাদ","কাহিনি","ডাউনলোড","উৎস","সেটিংস","পরবর্তী নামাজ","সকালের আযকার","সন্ধ্যার আযকার","পড়া চালিয়ে যান","ইন্টারফেস","৩০টি ইন্টারফেস থেকে বেছে নিন","ফিরুন","খুঁজুন…","চালান","বিরতি","বন্ধ","পরবর্তী","আগের","ক্বারী","ক্বারী বেছে নিন","সব সূরা ডাউনলোড","সব মুছুন","সব নির্বাচন","মুছুন","নিশ্চিত মুছবেন?","চূড়ান্ত নিশ্চিতকরণ: মুছে ফেলা স্থায়ী","বাতিল","হ্যাঁ, মুছুন","সূরা","পৃষ্ঠা","পারা","বুকমার্ক","পৃষ্ঠায় যান","সূচি","মান","স্বয়ংক্রিয়","প্রস্তাবিত","অফিসিয়াল সম্প্রচারে নেই","নীরব","শুধু অডিও","স্লিপ টাইমার","ফুলস্ক্রিন","আবার চেষ্টা","অফিসিয়াল ইউটিউব","মক্কা","মদিনা","দেশ","রাজ্য / প্রদেশ","মুয়াজ্জিন","আযানের শব্দ","ভাষা","সম্পর্কে","সব","শুধু সহিহ","হাসান ও তার ঊর্ধ্বে","উৎস","মান","ফজিলত","রিসেট","লক্ষ্য","গণনা","আজ সম্পন্ন","নামাজের আযকার","হিসনুল মুসলিমের সব অধ্যায়","ধারাবাহিক","পুনরাবৃত্তি","অতিবাহিত","বাকি","ডাউনলোড","ডাউনলোড হয়েছে","শুনুন","আয়াতের তাফসির","অর্থের অনুবাদ","সংরক্ষিত","লোড হচ্ছে…","ত্রুটি, আবার চেষ্টা করুন","কোনো ফলাফল নেই","দেশ বেছে নিন","রাজ্য বেছে নিন","শুনুন","বর্তমান ইন্টারফেস","ইন্টারফেস","ফজর","সূর্যোদয়","যোহর","আসর","মাগরিব","ইশা","ঘুমের আযকার","যিকর শুনুন","শোনা বন্ধ করুন","এই ব্রাউজারে আরবি কণ্ঠ উপলব্ধ নয়","একটি যিকর শুনুন","সব যিকর শুনুন","আবার শুরু","সম্পূর্ণ বন্ধ","নামাজের ২০ মিনিট আগে সতর্কতা","নামাজের সময় ঘনিয়ে এসেছে: ","আগে ","প্লেয়ার ছোট করুন","প্লেয়ার দেখান","আয়াত","আইকন সাজাতে চেপে ধরে টানুন","এখন চলছে","থামানো"],
+ru:["Главная","Коран","Азкары","Намаз","Хадисы","Прямой эфир","Мисбаха","Тафсир","Перевод","Истории","Загрузки","Источники","Настройки","Следующий намаз","Утренние азкары","Вечерние азкары","Продолжить чтение","Интерфейсы","Выбрать из 30 интерфейсов","Назад","Поиск…","Играть","Пауза","Стоп","Далее","Назад","Чтец","Выбрать чтеца","Скачать все суры","Удалить всё","Выбрать всё","Удалить","Точно удалить?","Последнее подтверждение: удаление навсегда","Отмена","Да, удалить","Сура","Страница","Джуз","Закладка","К странице","Оглавление","Качество","Авто","Рекомендуется","Нет в официальном эфире","Без звука","Только аудио","Таймер сна","Во весь экран","Повторить","Официальный YouTube","Мекка","Медина","Страна","Область / штат","Муэдзин","Звук азана","Язык","О программе","Все","Только сахих","Хасан и выше","Источник","Степень","Достоинство","Сброс","Цель","Счёт","Сделано сегодня","Азкары намаза","Все главы Хисн аль-Муслим","Подряд","Повтор","Прошло","Осталось","Скачать","Скачано","Слушать","Тафсир аята","Перевод смысла","Сохранено","Загрузка…","Ошибка, попробуйте снова","Нет результатов","Выбрать страну","Выбрать область","Слушать","Текущий интерфейс","Интерфейс","Фаджр","Восход","Зухр","Аср","Магриб","Иша","Азкары перед сном","Слушать азкар","Остановить прослушивание","Арабская озвучка недоступна в этом браузере","Слушать один азкар","Слушать все азкары","Продолжить","Полная остановка","Напоминание за 20 минут до намаза","Приближается намаз: ","Перед ","Свернуть плеер","Показать плеер","Аят","Удерживайте и перетаскивайте значки","Сейчас звучит","Пауза"],
+zh:["主页","古兰经","赞词","礼拜","圣训","直播","念珠","经注","译文","故事","下载","来源","设置","下一次礼拜","晨间赞词","晚间赞词","继续阅读","界面","从30种界面中选择","返回","搜索…","播放","暂停","停止","下一个","上一个","诵读者","选择诵读者","下载全部章节","全部删除","全选","删除","确定删除吗？","最后确认：删除不可恢复","取消","是，删除","章","页","卷","书签","转到页","目录","画质","自动","推荐","官方直播中不可用","静音","仅音频","睡眠定时","全屏","重试","官方YouTube","麦加","麦地那","国家","省 / 州","宣礼员","宣礼声","语言","关于","全部","仅可靠圣训","良好及以上","来源","等级","功德","重置","目标","计数","今日完成","礼拜赞词","《穆斯林的堡垒》全部章节","连续播放","重复","已播放","剩余","下载","已下载","收听","节文经注","意义译文","已保存","加载中…","出错，请重试","无结果","选择国家","选择省份","试听","当前界面","界面","晨礼","日出","晌礼","晡礼","昏礼","宵礼","睡前赞词","聆听赞词","停止聆听","此浏览器不支持阿拉伯语语音","聆听一条赞词","聆听全部赞词","继续","完全停止","礼拜前20分钟提醒","礼拜时间临近：","之前 ","收起播放器","显示播放器","经文","长按并拖动以排列图标","正在播放","已暂停"],
+hi:["होम","क़ुरआन","अज़कार","नमाज़","हदीस","लाइव","तस्बीह","तफ़सीर","अनुवाद","क़िस्से","डाउनलोड","स्रोत","सेटिंग्स","अगली नमाज़","सुबह के अज़कार","शाम के अज़कार","पढ़ना जारी रखें","इंटरफ़ेस","30 इंटरफ़ेस में से चुनें","वापस","खोजें…","चलाएँ","रोकें","बंद करें","अगला","पिछला","क़ारी","क़ारी चुनें","सभी सूरह डाउनलोड करें","सब हटाएँ","सब चुनें","हटाएँ","क्या सचमुच हटाएँ?","अंतिम पुष्टि: हटाना स्थायी है","रद्द करें","हाँ, हटाएँ","सूरह","पृष्ठ","पारा","बुकमार्क","पृष्ठ पर जाएँ","सूची","गुणवत्ता","स्वचालित","अनुशंसित","आधिकारिक प्रसारण में उपलब्ध नहीं","मौन","केवल ऑडियो","स्लीप टाइमर","फ़ुलस्क्रीन","फिर कोशिश करें","आधिकारिक YouTube","मक्का","मदीना","देश","राज्य / प्रांत","मुअज़्ज़िन","अज़ान की आवाज़","भाषा","परिचय","सभी","केवल सहीह","हसन और ऊपर","स्रोत","दर्जा","फ़ज़ीलत","रीसेट","लक्ष्य","गिनती","आज पूरा","नमाज़ के अज़कार","हिस्नुल मुस्लिम के सभी अध्याय","लगातार","दोहराएँ","बीता हुआ","शेष","डाउनलोड","डाउनलोड हो गया","सुनें","आयत की तफ़सीर","अर्थ का अनुवाद","सहेजा गया","लोड हो रहा है…","त्रुटि, फिर कोशिश करें","कोई परिणाम नहीं","देश चुनें","राज्य चुनें","सुनें","वर्तमान इंटरफ़ेस","इंटरफ़ेस","फ़ज्र","सूर्योदय","ज़ुहर","अस्र","मग़रिब","इशा","सोने के अज़कार","ज़िक्र सुनें","सुनना बंद करें","इस ब्राउज़र में अरबी आवाज़ उपलब्ध नहीं","एक ज़िक्र सुनें","सभी अज़कार सुनें","जारी रखें","पूरी तरह बंद करें","नमाज़ से 20 मिनट पहले सूचना","नमाज़ का समय क़रीब है: ","से पहले ","प्लेयर छोटा करें","प्लेयर दिखाएँ","आयत","आइकन क्रमबद्ध करने के लिए देर तक दबाकर खींचें","अब चल रहा है","रुका हुआ"],
+ms:["Laman Utama","Al-Quran","Zikir","Solat","Hadis","Siaran Langsung","Tasbih","Tafsir","Terjemahan","Kisah","Muat Turun","Sumber","Tetapan","Solat seterusnya","Zikir pagi","Zikir petang","Teruskan membaca","Antara Muka","Pilih daripada 30 antara muka","Kembali","Cari…","Main","Jeda","Berhenti","Seterusnya","Sebelumnya","Qari","Pilih qari","Muat turun semua surah","Padam semua","Pilih semua","Padam","Pasti padam?","Pengesahan akhir: pemadaman kekal","Batal","Ya, padam","Surah","Halaman","Juzuk","Penanda buku","Ke halaman","Indeks","Kualiti","Auto","Disyorkan","Tidak tersedia dalam siaran rasmi","Senyap","Audio sahaja","Pemasa tidur","Skrin penuh","Cuba lagi","YouTube rasmi","Makkah","Madinah","Negara","Negeri / Wilayah","Muazin","Bunyi azan","Bahasa","Perihal","Semua","Sahih sahaja","Hasan ke atas","Sumber","Darjat","Kelebihan","Set semula","Sasaran","Kiraan","Siap hari ini","Zikir solat","Semua bab Hisnul Muslim","Berturutan","Ulang","Berlalu","Baki","Muat turun","Dimuat turun","Dengar","Tafsir ayat","Terjemahan makna","Disimpan","Memuatkan…","Ralat, cuba lagi","Tiada hasil","Pilih negara","Pilih negeri","Dengar","Antara muka semasa","Antara muka","Subuh","Terbit matahari","Zohor","Asar","Maghrib","Isyak","Zikir tidur","Dengar zikir","Berhenti mendengar","Suara Arab tidak tersedia dalam pelayar ini","Dengar satu zikir","Dengar semua zikir","Sambung","Berhenti sepenuhnya","Peringatan 20 minit sebelum solat","Waktu solat semakin hampir: ","Sebelum ","Kecilkan pemain","Tunjukkan pemain","Ayat","Tekan lama dan seret untuk menyusun ikon","Sedang dimainkan","Dijeda"]};
 const L=k=>{if(S.lang==="ar")return AR[k]||k;const a=TR[S.lang];const i=KEYS.indexOf(k);return(a&&a[i])||AR[k]||k};
 const PRAYERS=["fajr","sunrise","dhuhr","asr","maghrib","isha"];
 
@@ -107,6 +107,26 @@ function closeModal(){$("#modal").hidden=true}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 $("#backBtn").onclick=()=>history.back();
 $("#themeBtn").onclick=()=>go("themes");
+/* v24 motion system (Motion + bezier easing references, vanilla):
+   one calm spring-like curve everywhere; reduced-motion respected. */
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* NumberFlow reference, vanilla: digits roll in place like an odometer.
+   Only changed digits move; text nodes keep tabular width, no layout jump. */
+function flowNum(elm,text){
+ if(!elm)return;text=String(text);
+ if(REDUCED){elm.textContent=text;elm.dataset.flow=text;return}
+ const prev=elm.dataset.flow||"";
+ if(prev===text)return;
+ if(prev.length!==text.length||!elm.querySelector(".nf")){
+  elm.innerHTML=[...text].map(c=>/\d/.test(c)
+   ?`<span class="nf"><span class="nf-col">${"0123456789".split("").map(d=>`<i>${d}</i>`).join("")}</span></span>`
+   :`<span class="nf-ch">${esc(c)}</span>`).join("");
+ }
+ const cols=elm.querySelectorAll(".nf-col");let di=0;
+ [...text].forEach(c=>{if(/\d/.test(c)){const col=cols[di++];
+  col.style.transform=`translateY(-${+c}em)`}});
+ elm.dataset.flow=text;elm.setAttribute("aria-label",text)}
+
 async function confirmTwice(title){return new Promise(res=>{modal(`<h3>${esc(title)}</h3><p class="muted">${L("confirmDelete")}</p>
  <div class="chiprow"><button class="btn danger" id="c1">${L("delete")}</button><button class="btn ghost" id="c0">${L("cancel")}</button></div>`);
  $("#c0").onclick=()=>{closeModal();res(false)};
@@ -116,7 +136,7 @@ async function confirmTwice(title){return new Promise(res=>{modal(`<h3>${esc(tit
 const DOCK=[["home"],["quran"],["live"],["adhkar"],["settings"]];
 function renderDock(){const cur=stack[stack.length-1].view;const dock=$("#dock");
  dock.innerHTML=`<div class="bar"><svg class="bump" viewBox="0 0 92 30"><path d="M0 30 C22 30 26 4 46 4 C66 4 70 30 92 30 Z" fill="rgba(255,255,255,.66)"/></svg>
- <div class="items">${DOCK.map(([v])=>`<button data-v="${v}" class="${cur===v?"active":""}">${icon(v)}<span>${L(v)}</span></button>`).join("")}</div></div>`;
+ <div class="items">${DOCK.map(([v])=>`<button data-v="${v}" class="${cur===v?"active":""}" aria-current="${cur===v}">${icon(v)}<span>${L(v)}</span></button>`).join("")}</div></div>`;
  const idx=Math.max(0,DOCK.findIndex(([v])=>v===cur));const bump=dock.querySelector(".bump");
  const rtl=document.dir==="rtl";const pos=rtl?DOCK.length-1-idx:idx;
  bump.style.left=`calc(${(pos+0.5)*20}% - 46px)`;
@@ -140,18 +160,68 @@ function viewHome(v){document.body.classList.add("home");setTitle("إسلام");
   <button class="widget" id="wEvening"><h3>${L("evening")}</h3><div class="big">☾</div></button>
  </div>
  <button class="widget" id="wRead"><h3>${L("continueReading")}</h3><div class="big">${L("page")} ${S.page} / 604</div></button>
- <div class="grid">${SECTIONS.map(([s])=>`<button class="appicon" data-s="${s}"><span class="tile">${icon(s)}</span>${L(s)}</button>`).join("")}</div>
+ <div class="grid" id="homeGrid">${orderedSections().map((s,i)=>`<button class="appicon" data-s="${s}" style="--i:${i}" aria-label="${L(s)}"><span class="tile">${icon(s)}</span>${L(s)}</button>`).join("")}</div>
+ <div class="reorder-hint">${L("reorder")}</div>
  <button class="themechip" id="wTheme">◐ ${L("currentTheme")}: ${esc(THEMES[S.theme]?.name||"")}</button>`;
  const tick=()=>{const now=new Date();const z=zonedNow(S.loc.tz);
-  $("#clockTime").textContent=fmtTime(z.mins)+":"+String(z.secs).padStart(2,"0");
+  flowNum($("#clockTime"),fmtTime(z.mins)+":"+String(z.secs).padStart(2,"0"));
   try{$("#clockDate").textContent=new Intl.DateTimeFormat(S.lang==="ar"?"ar-SA-u-ca-islamic-umalqura":S.lang+"-u-ca-islamic-umalqura",{timeZone:S.loc.tz,day:"numeric",month:"long",year:"numeric"}).format(now)
    +" · "+new Intl.DateTimeFormat(S.lang,{timeZone:S.loc.tz,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now)}catch(e){}
-  const n=nextPrayer();const c=$("#wCount");if(c)c.textContent=fmtCountdown(n.remain);checkAdhan(n)};
+  const n=nextPrayer();const c=$("#wCount");if(c)flowNum(c,fmtCountdown(n.remain));checkAdhan(n)};
  tick();every(1000,tick);
  $("#wPrayer").onclick=()=>go("prayer");$("#wMorning").onclick=()=>go("adhkarPager",{kind:"morning"});
  $("#wEvening").onclick=()=>go("adhkarPager",{kind:"evening"});$("#wRead").onclick=()=>go("mushaf",{page:S.page});
  $("#wTheme").onclick=()=>go("themes");
- v.querySelectorAll(".appicon").forEach(b=>b.onclick=()=>go(b.dataset.s))}
+ enableHomeDrag(v)}
+
+function orderedSections(){
+ const all=SECTIONS.map(([s])=>s);
+ const saved=Array.isArray(S.homeOrder)?S.homeOrder.filter(s=>all.includes(s)):[];
+ return [...saved,...all.filter(s=>!saved.includes(s))]}
+/* dnd-kit reference, vanilla: long-press lifts an icon, dragging swaps
+   it live with the icon under the finger, order persists. A plain tap
+   still opens the section; vertical scrolling is never hijacked until
+   the long-press actually lifts the icon. */
+function enableHomeDrag(v){
+ const grid=v.querySelector("#homeGrid");if(!grid)return;
+ grid.querySelectorAll(".appicon").forEach(btn=>{
+  let timer=null,dragging=false,suppressClick=false,sx=0,sy=0;
+  const cancel=()=>{clearTimeout(timer);timer=null};
+  btn.addEventListener("pointerdown",e=>{
+   sx=e.clientX;sy=e.clientY;suppressClick=false;cancel();
+   timer=setTimeout(()=>{
+    dragging=true;suppressClick=true;
+    btn.classList.add("dragging");grid.classList.add("dragmode");
+    if(navigator.vibrate)navigator.vibrate(18);
+    try{btn.setPointerCapture(e.pointerId)}catch(err){}
+   },380)});
+  btn.addEventListener("pointermove",e=>{
+   if(!dragging){if(Math.hypot(e.clientX-sx,e.clientY-sy)>12)cancel();return}
+   e.preventDefault();
+   btn.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) scale(1.12)`;
+   const under=document.elementFromPoint(e.clientX,e.clientY)?.closest(".appicon");
+   if(under&&under!==btn&&grid.contains(under)){
+    const items=[...grid.children];
+    const from=items.indexOf(btn),to=items.indexOf(under);
+    if(from<to)grid.insertBefore(btn,under.nextSibling);else grid.insertBefore(btn,under);
+    sx=e.clientX;sy=e.clientY;btn.style.transform="scale(1.12)";
+    if(navigator.vibrate)navigator.vibrate(6);
+   }});
+  const end=()=>{
+   cancel();
+   if(dragging){
+    dragging=false;btn.classList.remove("dragging");grid.classList.remove("dragmode");
+    btn.style.transform="";
+    S.homeOrder=[...grid.children].map(b=>b.dataset.s);save();toast(L("saved"));
+    setTimeout(()=>suppressClick=false,60);
+   }};
+  btn.addEventListener("pointerup",end);
+  btn.addEventListener("pointercancel",end);
+  btn.addEventListener("click",e=>{
+   if(suppressClick){e.preventDefault();e.stopPropagation();return}
+   go(btn.dataset.s)});
+  btn.addEventListener("contextmenu",e=>e.preventDefault());
+ })}
 function viewThemes(v){setTitle(L("themes"));
  v.innerHTML=`<div class="sect">${L("chooseTheme")}</div><div class="themegrid">
  ${THEMES.map((t,i)=>`<button class="themecard ${i===S.theme?"on":""}" data-i="${i}">
@@ -170,7 +240,9 @@ async function playSurah(s,fromAyahFrac=0){await loadReciters();await loadQuran(
  let src=surahUrl(r,s);
  try{const c=await caches.open("islam-audio");const hit=await c.match(dlKey(S.reciter,s));
   if(hit)src=URL.createObjectURL(await hit.blob())}catch(e){}
- audio.src=src;audio.play().catch(()=>toast(L("error")));
+ mushafState.loading=true;mushafState.error=false;
+ audio.src=src;audio.play().then(()=>{mushafState.loading=false;if(mushafState.open)renderMushafBar()})
+  .catch(()=>{mushafState.loading=false;mushafState.error=true;toast(L("error"));if(mushafState.open)renderMushafBar()});
  if(fromAyahFrac>0){const seek=()=>{if(audio.duration)audio.currentTime=audio.duration*fromAyahFrac;audio.removeEventListener("loadedmetadata",seek)};
   audio.addEventListener("loadedmetadata",seek)}
  renderPlayer()}
@@ -178,9 +250,22 @@ function renderPlayer(){/* v22: player inside mushaf only; hidden in every other
  const bar=$("#playerBar");bar.hidden=true;bar.innerHTML=""}
 function updatePlayerTime(){const t=$("#pTime");if(t)t.textContent=`${L("elapsed")} ${fmtDur(audio.currentTime)} · ${L("remaining")} ${fmtDur((audio.duration||0)-audio.currentTime)} / ${fmtDur(audio.duration||0)}`;
  if(mushafState.open)syncMushaf()}
-audio.addEventListener("timeupdate",updatePlayerTime);
-audio.addEventListener("play",()=>{renderPlayer();if(mushafState.open)renderMushafBar()});
-audio.addEventListener("pause",()=>{renderPlayer();if(mushafState.open)renderMushafBar()});
+let lastTimeUi=0;audio.addEventListener("timeupdate",()=>{const n=performance.now();if(n-lastTimeUi<240&&!audio.paused)return;lastTimeUi=n;updatePlayerTime()});
+audio.addEventListener("play",()=>{renderPlayer();mushafState.loading=false;mushafState.error=false;syncPlayButtons()});
+audio.addEventListener("pause",()=>{renderPlayer();syncPlayButtons()});
+audio.addEventListener("waiting",()=>{mushafState.loading=true;syncPlayButtons()});
+audio.addEventListener("canplay",()=>{mushafState.loading=false;syncPlayButtons()});
+audio.addEventListener("error",()=>{mushafState.loading=false;mushafState.error=true;syncPlayButtons()});
+function syncPlayButtons(){
+ const playing=!audio.paused&&!audio.ended;
+ document.querySelectorAll("#mPlay").forEach(b=>{
+  b.innerHTML=mushafState.loading?'<span class="mp-spin" aria-hidden="true"></span>':icon(playing?"pause":"play");
+  b.setAttribute("aria-label",L(playing?"pause":"play"));b.classList.toggle("is-loading",mushafState.loading)});
+ const st=$("#mStatus");
+ if(st){st.textContent=mushafState.error?L("error"):mushafState.loading?L("loading"):curSurah?(playing?L("nowPlaying"):L("paused")):"";
+  st.className="mp-status"+(mushafState.error?" err":playing?" live":"")}
+ const mini=$("#mMiniProg");
+ if(mini)mini.style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+"%"}
 audio.addEventListener("ended",()=>{if(S.repeat===1){playSurah(curSurah);return}
  if(curSurah<114&&(S.seq||S.repeat===2)){playSurah(curSurah+1);return}
  if(curSurah===114&&S.repeat===2){playSurah(1);return}
@@ -224,7 +309,7 @@ async function viewReciters(v){setTitle(L("chooseReciter"));loading(v);
 
 /* ---------- King Fahd Mushaf fullscreen + golden ayah highlight synced ---------- */
 const MUSHAF_BASE="https://raw.githubusercontent.com/SakinaDevGroup/mushaf-madani-cdn/main/light/p";
-let mushafState={open:false,page:1,meta:null,boxes:null,hl:null,minimized:false};
+let mushafState={open:false,page:1,meta:null,boxes:null,hl:null,minimized:false,scrubbing:false,loading:false,error:false};
 async function viewMushaf(v,params){setTitle(L("quran"));loading(v);
  try{await loadQuran();await loadReciters();
  mushafState.meta=await data("mushaf_meta.json");
@@ -255,6 +340,8 @@ function setMushafPage(p){p=Math.max(1,Math.min(604,p));mushafState.page=p;S.pag
  const next=new Image();next.src=MUSHAF_BASE+Math.min(604,p+1)+".png";
  const prev=new Image();prev.src=MUSHAF_BASE+Math.max(1,p-1)+".png";
  syncMushaf(true)}
+function animatePlayerIn(){const c=document.querySelector(".mp-card,.mp-mini");
+ if(c&&!REDUCED){c.classList.remove("mp-in");void c.offsetWidth;c.classList.add("mp-in")}}
 function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[S.reciter];
  const info=pageInfo(mushafState.page);
  const surahN=curSurah||info.surah;
@@ -263,10 +350,12 @@ function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[
  const ayahN=ca&&ca.surah===surahN?ca.ayah:info.ayah;
  const playIcon=audio.paused?"play":"pause";
  if(mushafState.minimized){bot.className="mbot mini";
-  bot.innerHTML=`<div class="mp-mini"><div class="mp-mini-title">${L("surah")} ${esc(surahName)}</div>
+  bot.innerHTML=`<div class="mp-mini"><div class="mp-mini-main"><div class="mp-mini-title">${L("surah")} ${esc(surahName)}</div>
+  <div class="mp-mini-sub">${esc(r?.name||"")} · ${L("ayah")} ${ayahN}</div>
+  <div class="mp-mini-track"><i id="mMiniProg" style="width:${audio.duration?audio.currentTime/audio.duration*100:0}%"></i></div></div>
   <button class="mp-btn mp-play-sm" id="mPlay" aria-label="${L(audio.paused?"play":"pause")}">${icon(playIcon)}</button>
   <button class="mp-btn mp-ghost" id="mExpand" title="${L("expandPlayer")}" aria-label="${L("expandPlayer")}">${icon("chevronUp")}</button></div>`;
-  $("#mExpand").onclick=()=>{mushafState.minimized=false;renderMushafBar()};
+  $("#mExpand").onclick=()=>{mushafState.minimized=false;renderMushafBar();animatePlayerIn()};
   $("#mPlay").onclick=()=>{if(curSurah){audio.paused?audio.play():audio.pause()}
    else playSurah(info.surah,ayahFrac(info.surah,info.ayah));renderMushafBar()};
   return}
@@ -274,41 +363,56 @@ function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[
  bot.innerHTML=`<div class="mp-card">
   <div class="mp-head"><div class="mp-titles">
     <div class="mp-surah">${L("surah")} ${esc(surahName)}</div>
-    <div class="mp-sub">${esc(r?.name||"")} · ${S.lang==="ar"?"الآية":L("surah")} ${ayahN}</div></div>
+    <div class="mp-sub">${esc(r?.name||"")} · ${L("ayah")} ${ayahN}</div>
+    <div class="mp-status" id="mStatus" role="status"></div></div>
    <button class="mp-btn mp-ghost" id="mMinimize" title="${L("minimizePlayer")}" aria-label="${L("minimizePlayer")}">${icon("chevronDown")}</button></div>
-  <input type="range" class="mp-seek" id="mSeek" min="0" max="1000" value="${audio.duration?audio.currentTime/audio.duration*1000:0}" aria-label="${L("elapsed")}">
+  <input type="range" class="mp-seek" id="mSeek" min="0" max="1000" value="${audio.duration?audio.currentTime/audio.duration*1000:0}" aria-label="${L("elapsed")}" ${audio.duration?"":"disabled"}>
   <div class="mp-times"><span id="mElapsed">${fmtDur(audio.currentTime)}</span><span id="mRemain">-${fmtDur((audio.duration||0)-audio.currentTime)}</span></div>
   <div class="mp-controls" dir="ltr">
-   <button class="mp-btn mp-mode ${S.repeat?"on":""}" id="mRepeat" title="${L("repeat")}" aria-label="${L("repeat")}">${icon("repeat")}${S.repeat?`<i>${S.repeat===1?"1":"∞"}</i>`:""}</button>
+   <button class="mp-btn mp-mode ${S.repeat?"on":""}" id="mRepeat" title="${L("repeat")}" aria-label="${L("repeat")}" aria-pressed="${S.repeat>0}">${icon("repeat")}${S.repeat?`<i>${S.repeat===1?"1":"∞"}</i>`:""}</button>
    <button class="mp-btn mp-nav" id="mPrevSurah" title="${L("prev")}" aria-label="${L("prev")}">${icon("prev")}</button>
    <button class="mp-btn mp-play" id="mPlay" aria-label="${L(audio.paused?"play":"pause")}">${icon(playIcon)}</button>
    <button class="mp-btn mp-nav" id="mNextSurah" title="${L("next")}" aria-label="${L("next")}">${icon("next")}</button>
-   <button class="mp-btn mp-mode ${S.seq?"on":""}" id="mSeq" title="${L("sequential")}" aria-label="${L("sequential")}">${icon("sequential")}</button>
+   <button class="mp-btn mp-mode ${S.seq?"on":""}" id="mSeq" title="${L("sequential")}" aria-label="${L("sequential")}" aria-pressed="${!!S.seq}">${icon("sequential")}</button>
   </div></div>`;
  $("#mPlay").onclick=()=>{if(curSurah){audio.paused?audio.play():audio.pause()}
   else playSurah(info.surah,ayahFrac(info.surah,info.ayah));renderMushafBar()};
- $("#mMinimize").onclick=()=>{mushafState.minimized=true;renderMushafBar()};
+ $("#mMinimize").onclick=()=>{mushafState.minimized=true;renderMushafBar();animatePlayerIn()};
  $("#mNextSurah").onclick=()=>playSurah((curSurah||info.surah)%114+1);
  $("#mPrevSurah").onclick=()=>playSurah(((curSurah||info.surah)+112)%114+1);
  $("#mRepeat").onclick=()=>{S.repeat=(S.repeat+1)%3;save();renderMushafBar()};
  $("#mSeq").onclick=()=>{S.seq=!S.seq;save();renderMushafBar()};
  const sk=$("#mSeek");sk.style.setProperty("--fill",(sk.value/10)+"%");
- sk.oninput=e=>{e.target.style.setProperty("--fill",(e.target.value/10)+"%");if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000}}
+ sk.addEventListener("pointerdown",()=>mushafState.scrubbing=true);
+ sk.addEventListener("pointerup",()=>mushafState.scrubbing=false);
+ sk.addEventListener("pointercancel",()=>mushafState.scrubbing=false);
+ sk.oninput=e=>{e.target.style.setProperty("--fill",(e.target.value/10)+"%");
+  if(audio.duration){const t=audio.duration*e.target.value/1000;
+   const me=$("#mElapsed"),mr=$("#mRemain");
+   if(me)flowNum(me,fmtDur(t));if(mr)flowNum(mr,"-"+fmtDur(audio.duration-t))}};
+ sk.onchange=e=>{mushafState.scrubbing=false;
+  if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000};
+ syncPlayButtons()}
 function ayahFrac(s,a){const ayahs=quranMeta[s-1].ayahs;const total=ayahs.reduce((x,t)=>x+t.length,0);
  return ayahs.slice(0,a-1).reduce((x,t)=>x+t.length,0)/total}
+const ayahWeights={};
 function currentAyah(){if(!curSurah||!audio.duration)return null;
- const ayahs=quranMeta[curSurah-1].ayahs,total=ayahs.reduce((x,t)=>x+t.length,0);
+ const ayahs=quranMeta[curSurah-1].ayahs;
+ const w=ayahWeights[curSurah]||(ayahWeights[curSurah]=ayahs.map(t=>t.length));
+ const total=w.reduce((x,t)=>x+t,0);
  let pos=audio.currentTime/audio.duration*total;
- for(let i=0;i<ayahs.length;i++){pos-=ayahs[i].length;if(pos<=0)return{surah:curSurah,ayah:i+1}}
+ for(let i=0;i<ayahs.length;i++){pos-=w[i];if(pos<=0)return{surah:curSurah,ayah:i+1}}
  return{surah:curSurah,ayah:ayahs.length}}
 function syncMushaf(force){if(!mushafState.open||!mushafState.boxes)return;
- const me=$("#mElapsed");if(me)me.textContent=fmtDur(audio.currentTime);
- const mr=$("#mRemain");if(mr)mr.textContent="-"+fmtDur((audio.duration||0)-audio.currentTime);
- const seek=$("#mSeek");if(seek&&audio.duration){seek.value=audio.currentTime/audio.duration*1000;seek.style.setProperty("--fill",(audio.currentTime/audio.duration*100)+"%")}
+ if(!mushafState.scrubbing){
+  const me=$("#mElapsed");if(me)flowNum(me,fmtDur(audio.currentTime));
+  const mr=$("#mRemain");if(mr)flowNum(mr,"-"+fmtDur((audio.duration||0)-audio.currentTime));
+  const seek=$("#mSeek");if(seek&&audio.duration){seek.disabled=false;seek.value=audio.currentTime/audio.duration*1000;seek.style.setProperty("--fill",(audio.currentTime/audio.duration*100)+"%")}}
+ const mini=$("#mMiniProg");if(mini)mini.style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+"%"
  const ca=currentAyah();if(!ca)return;
- let targetPage=mushafState.page;
- for(let p=1;p<=604;p++){const[s,a]=mushafState.meta.pages[p-1];
-  if(s<ca.surah||(s===ca.surah&&a<=ca.ayah))targetPage=p;else break}
+ let lo=1,hi=604,targetPage=1;
+ while(lo<=hi){const mid=(lo+hi)>>1;const[s,a]=mushafState.meta.pages[mid-1];
+  if(s<ca.surah||(s===ca.surah&&a<=ca.ayah)){targetPage=mid;lo=mid+1}else hi=mid-1}
  if(targetPage!==mushafState.page&&!audio.paused){setMushafPage(targetPage);return}
  const box=$("#mPageBox");if(!box)return;
  const entry=(mushafState.boxes[mushafState.page-1]||[]).find(e=>e[0]===ca.surah&&e[1]===ca.ayah);
@@ -401,7 +505,7 @@ function viewPrayer(v){setTitle(L("prayer"));const np=nextPrayer();
    <button class="btn ghost" data-prev="${id}">▶ ${L("preview")}</button>
    <button class="btn" data-pick="${id}">${L("saved")==="تم الحفظ"?"اختيار":"Select"}</button></div>`).join("")}
   <p class="muted">تسجيلات عامة للأذان لكل الصلوات، من مكتبة AlAdhan.com وتسجيلات الحرمين الموثقة بأسماء مؤذنيها.</p></div>`;
- every(1000,()=>{const n=nextPrayer();const c=$("#pCount");if(c)c.textContent=fmtCountdown(n.remain);checkAdhan(n)});
+ every(1000,()=>{const n=nextPrayer();const c=$("#pCount");if(c)flowNum(c,fmtCountdown(n.remain));checkAdhan(n)});
  $("#pLoc").onclick=()=>go("location");
  $("#adhanToggle").onchange=e=>{S.adhanOn=e.target.checked;save()};
  $("#preToggle").onchange=e=>{S.preReminder=e.target.checked;save();
@@ -484,7 +588,7 @@ async function viewAdhkarPager(v,params){loading(v);
   v.innerHTML=`<div class="muted" style="text-align:center">${idx+1} / ${items.length}</div>
   <div class="progress"><i style="width:${idx/items.length*100}%"></i></div>
   <div class="card dhikr"><div class="txt" dir="rtl">${esc(it.t)}</div>
-  <button class="counter" id="dCount"><span>${left}<small>/ ${it.r}</small></span></button>
+  <button class="counter count-pop" id="dCount"><span>${left}<small>/ ${it.r}</small></span></button>
   <div class="chiprow" style="justify-content:center">
    <button class="btn ghost" id="dListenOne">${listenMode===1?L("stopListening"):L("listenOne")}</button>
    <button class="btn ghost" id="dListenAll">${listenMode===2?L("stopListening"):L("listenAll")}</button></div>
@@ -638,7 +742,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
  const draw=()=>{v.innerHTML=`<div class="chiprow" style="justify-content:center">
   ${phrases.map(p=>`<button class="chip ${p===phrase?"on":""}" data-p="${esc(p)}" dir="rtl">${esc(p)}</button>`).join("")}</div>
   <input class="search" id="mCustom" placeholder="ذكر مخصص…" dir="rtl">
-  <button class="misbaha" id="mCount">${count}</button>
+  <button class="misbaha count-pop" id="mCount">${count}</button>
   <div style="text-align:center" class="muted">${L("target")}: ${target} · ${L("count")}: ${count}</div>
   <div class="chiprow" style="justify-content:center">${[33,100,500,1000].map(t=>
    `<button class="chip ${t===target?"on":""}" data-t="${t}">${t}</button>`).join("")}
@@ -812,7 +916,7 @@ function viewLive(v){setTitle(L("live"));const np=nextPrayer();
    toast(L("quality")+": "+(liveState.quality<0?L("auto"):liveState.quality+"p"))})};
  setChanUI();
  every(1000,()=>{const n=nextPrayer();const c=$("#liveCount");
-  if(c)c.textContent=fmtCountdown(n.remain);checkAdhan(n)})}
+  if(c)flowNum(c,fmtCountdown(n.remain));checkAdhan(n)})}
 function stopLive(clearVideo=true){if(liveState.hls){try{liveState.hls.destroy()}catch(e){}liveState.hls=null}
  if(clearVideo){const video=$("#liveVideo");if(video){video.pause();video.removeAttribute("src");video.load()}}}
 
@@ -828,6 +932,7 @@ function render(){clearTimers();try{speechSynthesis.cancel()}catch(e){}const cur
  if(cur.view!=="mushaf")mushafState.open=false;
  document.body.classList.toggle("home",cur.view==="home");
  const v=$("#view");v.innerHTML="";window.scrollTo(0,0);
+ v.classList.remove("view-in");void v.offsetWidth;v.classList.add("view-in");
  (VIEWS[cur.view]||viewHome)(v,cur.params||{});
  renderDock();renderPlayer()}
 (async()=>{applyLang();try{await loadThemes()}catch(e){}
