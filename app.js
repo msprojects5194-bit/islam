@@ -814,7 +814,7 @@ function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[
    <button class="mp33-seek" id="mFwd10" aria-label="+10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M19.5 9a8 8 0 1 0 .6 6"/><path d="M20 4v5h-5"/></svg><b>10</b></button>
   </div>
   <div class="mp33-bottombar" dir="ltr">
-   <button id="mDownload" title="${L("download")}" aria-label="${L("download")}">${icon("downloads")}</button>
+   <button id="mDownload" class="${dlList().find(d=>d.ri===S.reciter&&d.s===surahN)?"on":""}" title="${L(dlList().find(d=>d.ri===S.reciter&&d.s===surahN)?"downloaded":"download")}" aria-label="${L(dlList().find(d=>d.ri===S.reciter&&d.s===surahN)?"downloaded":"download")}">${dlList().find(d=>d.ri===S.reciter&&d.s===surahN)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>':icon("downloads")}</button>
    <button id="mRepeat" class="${S.repeat?"on":""}" title="${L("repeat")}" aria-label="${L("repeat")}" aria-pressed="${S.repeat>0}">${icon("repeatLoop")}${S.repeat?`<i>${S.repeat===1?"1":"∞"}</i>`:""}</button>
    <button id="mSeq" class="${S.seq?"on":""}" title="${L("sequential")}" aria-label="${L("sequential")}" aria-pressed="${!!S.seq}">${icon("sequential")}</button>
    <button id="mFav" class="${store.get(favKey,false)?"on":""}" title="${L("saved")}" aria-label="${L("saved")}" aria-pressed="${!!store.get(favKey,false)}">${icon("heart")}</button>
@@ -850,7 +850,7 @@ function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[
  $("#mSpeed").onclick=()=>{const rates=[0.75,1,1.25,1.5,2];
   playRate=rates[(rates.indexOf(playRate)+1)%rates.length];audio.playbackRate=playRate;renderMushafBar()};
  $("#mBookmark").onclick=()=>{S.bookmark=mushafState.page;save();toast(L("saved"))};
- $("#mDownload").onclick=async()=>{try{await downloadSurah(S.reciter,surahN);toast(L("downloaded"))}catch(e){toast(L("error"))}};
+ $("#mDownload").onclick=async()=>{try{await downloadSurah(S.reciter,surahN);toast(L("downloaded"));renderMushafBar()}catch(e){toast(L("error"))}};
  $("#mRepeat").onclick=()=>{S.repeat=(S.repeat+1)%3;save();renderMushafBar()};
  $("#mSeq").onclick=()=>{S.seq=!S.seq;save();renderMushafBar()};
  $("#mFav").onclick=()=>{const k="favSurah"+surahN;store.set(k,!store.get(k,false));renderMushafBar()};
@@ -1589,7 +1589,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
  const draw=()=>{const{items}=circText();const C=2*Math.PI*158;
   const frac=target>0?Math.min(1,count/target):0,idx=phrases.indexOf(phrase);
   const beads=Array.from({length:9},(_,i)=>{const a=(i-4)*0.16;
-   return `<circle cx="${(180+Math.sin(a)*34).toFixed(1)}" cy="${(352+Math.cos(a)*10).toFixed(1)}" r="5.2" fill="url(#msbBead)"/>`}).join("");
+   return `<circle cx="${(180+Math.sin(a)*34).toFixed(1)}" cy="${(362-Math.abs(i-4)*3.2).toFixed(1)}" r="5.2" fill="url(#msbBead)"/>`}).join("");
   const threads=Array.from({length:25},(_,i)=>{const t=i/24;
    return `<path d="M${(168+t*24).toFixed(1)} 392 Q ${(180+(t-.5)*44).toFixed(1)} 430 ${(180+(t-.5)*58).toFixed(1)} ${(468-Math.abs(t-.5)*12).toFixed(1)}"/>`}).join("");
   v.innerHTML=`<div class="msb31 msb32">
@@ -1643,7 +1643,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
       <circle cx="180" cy="366" r="5" fill="none" stroke="#a9743f" stroke-width="2.4"/>
       <path d="M168 372h24l-3 14h-18Z" fill="url(#msbTasselG)"/>
       <rect x="166" y="386" width="28" height="7" rx="3.5" fill="#6e4423"/>
-      <path d="M169 393h22l15 76H154Z" fill="url(#msbTasselG)" opacity=".92"/>
+      <path d="M169 393h22l13 82H156Z" fill="url(#msbTasselG)" opacity=".92"/>
       <g class="msb32-threads" stroke="rgba(62,36,16,.5)" stroke-width="1.15" fill="none">${threads}</g>
      </svg>
      <span class="msb31-center msb32-center">
@@ -1658,14 +1658,14 @@ function viewMisbaha(v){setTitle(L("misbaha"));
     <div class="msb31-side">
      <button class="msb31-round" id="mReset" aria-label="${esc(L("resetLabel"))}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-       <path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 3.5v5h-5"/></svg></button>
+       <path d="M19.5 9.5A8 8 0 1 0 20 14"/><path d="M3.2 12.8 5.4 16.6 9.4 14.4"/></svg></button>
      <span>${esc(L("resetLabel"))}</span>
     </div>
     <div class="msb31-side">
      <button class="msb31-round ${vib?"":"off"}" id="mVib" aria-label="${esc(L("vibration"))}" aria-pressed="${vib}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-       <rect x="9" y="5" width="6" height="14" rx="2.4"/>
-       <path d="M5.6 9.2a4.6 4.6 0 0 0 0 5.6M18.4 9.2a4.6 4.6 0 0 1 0 5.6"/></svg></button>
+       <rect x="11" y="5" width="6.5" height="14" rx="2.4"/>
+       <path d="M6.2 9.4a4.2 4.2 0 0 0 0 5.2M3.8 7.6a7 7 0 0 0 0 8.8"/></svg></button>
      <span>${esc(L("vibration"))}</span>
     </div>
    </div>
