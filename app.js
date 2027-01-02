@@ -228,8 +228,6 @@ function viewHome(v){document.body.classList.add("home");setTitle("إسلام");
   <div class="prayer-art">${MOSQUE_SVG}</div>
  </div>
  <div class="radial" id="homeGrid">
-  <svg class="radial-callig" viewBox="0 0 362 74" aria-hidden="true"><defs><path id="basmalaArc" d="M8 62 Q181 -22 354 62"/></defs>
-   <text><textPath href="#basmalaArc" startOffset="50%" text-anchor="middle" textLength="322" lengthAdjust="spacingAndGlyphs">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</textPath></text></svg>
   <svg class="radial-orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
    <ellipse cx="50" cy="50" rx="39" ry="36.5"/><ellipse cx="50" cy="50" rx="29.5" ry="29"/>
    <ellipse class="dash" cx="50" cy="50" rx="34.2" ry="32"/></svg>
@@ -484,6 +482,21 @@ async function downloadSurah(ri,s){await loadReciters();const r=reciters[ri];
  const blob=await resp.blob();const c=await caches.open("islam-audio");
  await c.put(dlKey(ri,s),new Response(blob,{headers:{"Content-Type":"audio/mpeg"}}));
  const list=dlList();if(!list.find(d=>d.ri===ri&&d.s===s)){list.push({ri,s,size:blob.size});store.set("downloads",list)}}
+/* v36: one storage path — Cache Storage "islam-audio" keyed
+   dl.<reciter>.<surah> is the source of truth; the localStorage
+   list is reconciled from it so a surah downloaded in the mushaf
+   player always appears in Downloads (and vice versa), and the
+   check mark reads the same store. */
+async function reconcileDownloads(){try{const c=await caches.open("islam-audio");
+ const keys=await c.keys();const found=[];
+ for(const req of keys){const m=/dl\.(\d+)\.(\d+)$/.exec(new URL(req.url).pathname);
+  if(m)found.push({ri:+m[1],s:+m[2]})}
+ const list=dlList().filter(d=>found.find(f=>f.ri===d.ri&&f.s===d.s));
+ for(const f of found)if(!list.find(d=>d.ri===f.ri&&d.s===f.s)){
+  let size=0;try{const hit=await c.match(dlKey(f.ri,f.s));
+   if(hit)size=(await hit.clone().blob()).size}catch(e){}
+  list.push({ri:f.ri,s:f.s,size})}
+ store.set("downloads",list);return list}catch(e){return dlList()}}
 async function deleteDownloads(items){const c=await caches.open("islam-audio");
  for(const d of items)await c.delete(dlKey(d.ri,d.s));
  store.set("downloads",dlList().filter(d=>!items.find(x=>x.ri===d.ri&&x.s===d.s)))}
@@ -1588,22 +1601,8 @@ function viewMisbaha(v){setTitle(L("misbaha"));
    if(val){phrase=val;count=0;persist();draw();openSettings()}}};
  const draw=()=>{const{items}=circText();const C=2*Math.PI*158;
   const frac=target>0?Math.min(1,count/target):0,idx=phrases.indexOf(phrase);
-  // v35: beads hang below the disc in two converging V strands
-  // (like the reference), each a shaded wooden sphere with a
-  // highlight, on a visible cord, meeting at a gold ring.
-  const beadAt=(x,y,r)=>`<circle cx="${x.toFixed(1)}" cy="${(y+1.6).toFixed(1)}" r="${r}" fill="rgba(71,39,18,.28)"/>`
-   +`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="url(#msbBead)"/>`
-   +`<ellipse cx="${(x-r*.36).toFixed(1)}" cy="${(y-r*.42).toFixed(1)}" rx="${(r*.34).toFixed(1)}" ry="${(r*.22).toFixed(1)}" fill="rgba(255,244,220,.85)" transform="rotate(-32 ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-  let beads="";
-  for(const side of[-1,1])for(let i=0;i<5;i++){const t=i/4;
-   const x=180+side*(47-39*t),y=354+24*t*t+5*t;
-   beads+=beadAt(x,y,7.1-t*0.8)}
-  beads+=beadAt(180,384,6.2);
-  const threads=Array.from({length:45},(_,i)=>{const t=i/44;
-   const xTop=169+t*22,xBot=161+t*38;
-   const yBot=498-Math.abs(t-.5)*10;
-   const col=i%3===0?"rgba(240,210,160,.5)":i%3===1?"rgba(24,12,3,.85)":"rgba(122,74,33,.8)";
-   return `<path d="M${xTop.toFixed(1)} 424 Q ${((xTop+xBot)/2).toFixed(1)} 462 ${xBot.toFixed(1)} ${yBot.toFixed(1)}" stroke="${col}"/>`}).join("");
+  // v36: beads/tassel are the reference image itself, cropped
+  // from the approved example (misbaha-tassel.png), not drawn.
   v.innerHTML=`<div class="msb31 msb32">
    <button class="msb31-settings" id="mSettings" aria-label="${esc(L("settings"))}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
@@ -1651,16 +1650,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
       <circle cx="180" cy="188" r="146" fill="none" stroke="rgba(176,137,104,.35)" stroke-width="1"/>
       ${items}
       <circle cx="180" cy="188" r="97" fill="url(#msbCore)" stroke="rgba(201,171,125,.4)"/>
-      <ellipse cx="186" cy="503" rx="34" ry="7" fill="rgba(110,68,35,.20)"/>
-      <path d="M133 352 Q154 381 178 387 M227 352 Q206 381 182 387" fill="none" stroke="#6e4423" stroke-width="1.8"/>
-      <g class="msb32-beads">${beads}</g>
-      <circle cx="180" cy="394" r="6" fill="none" stroke="#b8862f" stroke-width="3"/>
-      <circle cx="180" cy="394" r="6" fill="none" stroke="rgba(255,232,180,.8)" stroke-width="1" stroke-dasharray="10 28" stroke-dashoffset="6"/>
-      <path d="M171 400h18l3 9h-24Z" fill="url(#msbTasselG)"/>
-      <path d="M168 409h24l1.5 6h-27Z" fill="#8a5a2b"/>
-      <path d="M166.5 415h27l1 6h-29Z" fill="url(#msbTasselG)"/>
-      <path d="M168 421h24l8.5 72q-20.5 9-41 0Z" fill="url(#msbTasselG)"/>
-      <g class="msb32-threads" stroke-width="1.1" fill="none">${threads}</g>
+      <g class="msb31-tassel"><image href="misbaha-tassel.png" x="126" y="338" width="108" height="176" preserveAspectRatio="xMidYMin meet"/></g>
      </svg>
      <span class="msb31-center msb32-center">
       <span class="msb31-countlabel">${esc(L("count"))}</span>
@@ -1703,7 +1693,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
 
 /* ---------- downloads: select all, double-confirm every deletion ---------- */
 async function viewDownloads(v){setTitle(L("downloads"));loading(v);
- try{await loadQuran();await loadReciters();const r=reciters[S.reciter];
+ try{await loadQuran();await loadReciters();await reconcileDownloads();const r=reciters[S.reciter];
  const draw=()=>{const list=[...dlList()].sort((a,b)=>a.ri-b.ri||a.s-b.s);/* v25: mushaf order inside each reciter */
   v.innerHTML=`<div class="card"><h3>${esc(r.name)}</h3>
    <div class="chiprow"><button class="btn" id="dlAll">⬇ ${L("downloadAll")} (114)</button>

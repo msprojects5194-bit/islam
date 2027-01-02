@@ -2305,3 +2305,8 @@ button.mp-mini-title{text-align:start;padding:0;width:auto}
 @media (max-width:380px){.msb32 .msb31-title{font-size:46px}.msb32-actions{margin-top:-128px}}
 
 .msb32{max-width:100%;margin:0 -6px}
+
+/* ===== v36: reference beads/tassel image ===== */
+.msb31-svg .msb31-tassel{position:static;left:auto;bottom:auto;width:auto;height:auto;transform:none;transform-origin:180px 345px}
+.msb31-svg .msb31-tassel.sway{animation:msbSwaySvg .5s var(--ease)}
+@keyframes msbSwaySvg{0%{transform:rotate(0)}30%{transform:rotate(2.2deg)}65%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
