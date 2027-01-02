@@ -1547,10 +1547,10 @@ function viewMisbaha(v){setTitle(L("misbaha"));
   // get fewer, smaller repetitions) and pulled inside the progress
   // ring so they never overlap it; lower-half text is flipped
   // upright so it stays readable.
-  const R=122,circ=2*Math.PI*R;
+  const R=133,circ=2*Math.PI*R;
   let reps=Math.max(3,Math.min(12,Math.round(circ/((len+2)*9))));
-  let fs=Math.min(24,(circ/reps-14)/(len*0.52));
-  fs=Math.max(11,Math.min(24,fs));
+  let fs=Math.min(27,(circ/reps-12)/(len*0.50));
+  fs=Math.max(11,Math.min(27,fs));
   const items=Array.from({length:reps},(_,i)=>{
    const a=i*360/reps,rad=a*Math.PI/180;
    const x=180+R*Math.sin(rad),y=188-R*Math.cos(rad);
@@ -1588,10 +1588,22 @@ function viewMisbaha(v){setTitle(L("misbaha"));
    if(val){phrase=val;count=0;persist();draw();openSettings()}}};
  const draw=()=>{const{items}=circText();const C=2*Math.PI*158;
   const frac=target>0?Math.min(1,count/target):0,idx=phrases.indexOf(phrase);
-  const beads=Array.from({length:9},(_,i)=>{const a=(i-4)*0.16;
-   return `<circle cx="${(180+Math.sin(a)*34).toFixed(1)}" cy="${(362-Math.abs(i-4)*3.2).toFixed(1)}" r="5.2" fill="url(#msbBead)"/>`}).join("");
-  const threads=Array.from({length:25},(_,i)=>{const t=i/24;
-   return `<path d="M${(168+t*24).toFixed(1)} 392 Q ${(180+(t-.5)*44).toFixed(1)} 430 ${(180+(t-.5)*58).toFixed(1)} ${(468-Math.abs(t-.5)*12).toFixed(1)}"/>`}).join("");
+  // v35: beads hang below the disc in two converging V strands
+  // (like the reference), each a shaded wooden sphere with a
+  // highlight, on a visible cord, meeting at a gold ring.
+  const beadAt=(x,y,r)=>`<circle cx="${x.toFixed(1)}" cy="${(y+1.6).toFixed(1)}" r="${r}" fill="rgba(71,39,18,.28)"/>`
+   +`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="url(#msbBead)"/>`
+   +`<ellipse cx="${(x-r*.36).toFixed(1)}" cy="${(y-r*.42).toFixed(1)}" rx="${(r*.34).toFixed(1)}" ry="${(r*.22).toFixed(1)}" fill="rgba(255,244,220,.85)" transform="rotate(-32 ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  let beads="";
+  for(const side of[-1,1])for(let i=0;i<5;i++){const t=i/4;
+   const x=180+side*(47-39*t),y=354+24*t*t+5*t;
+   beads+=beadAt(x,y,7.1-t*0.8)}
+  beads+=beadAt(180,384,6.2);
+  const threads=Array.from({length:45},(_,i)=>{const t=i/44;
+   const xTop=169+t*22,xBot=161+t*38;
+   const yBot=498-Math.abs(t-.5)*10;
+   const col=i%3===0?"rgba(240,210,160,.5)":i%3===1?"rgba(24,12,3,.85)":"rgba(122,74,33,.8)";
+   return `<path d="M${xTop.toFixed(1)} 424 Q ${((xTop+xBot)/2).toFixed(1)} 462 ${xBot.toFixed(1)} ${yBot.toFixed(1)}" stroke="${col}"/>`}).join("");
   v.innerHTML=`<div class="msb31 msb32">
    <button class="msb31-settings" id="mSettings" aria-label="${esc(L("settings"))}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
@@ -1603,7 +1615,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
    </div>
    <div class="msb31-stage msb32-stage">
     <button class="msb31-circle msb32-disc" id="mCount" aria-label="${esc(L("tapToCount"))}">
-     <svg class="msb31-svg" viewBox="0 0 360 480" aria-hidden="true">
+     <svg class="msb31-svg" viewBox="0 0 360 512" aria-hidden="true">
       <defs>
        <radialGradient id="msbDisc" cx="42%" cy="34%" r="78%">
         <stop offset="0" stop-color="#fffef9"/><stop offset=".55" stop-color="#faf2df"/>
@@ -1622,8 +1634,8 @@ function viewMisbaha(v){setTitle(L("misbaha"));
         <stop offset="1" stop-color="#5d3a1a"/>
        </radialGradient>
        <linearGradient id="msbTasselG" x1="0" x2="1">
-        <stop offset="0" stop-color="#4a2c14"/><stop offset=".38" stop-color="#9a6535"/>
-        <stop offset=".58" stop-color="#c49a63"/><stop offset="1" stop-color="#472712"/>
+        <stop offset="0" stop-color="#2e1a0a"/><stop offset=".34" stop-color="#6e4423"/>
+        <stop offset=".55" stop-color="#9a6535"/><stop offset=".72" stop-color="#5d3a1a"/><stop offset="1" stop-color="#2a1708"/>
        </linearGradient>
        <filter id="msbSoft" x="-30%" y="-30%" width="160%" height="160%">
         <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#6e4423" flood-opacity="0.28"/>
@@ -1638,13 +1650,17 @@ function viewMisbaha(v){setTitle(L("misbaha"));
       <circle cx="180" cy="30" r="6.5" fill="#8a5a2b" stroke="#fff8ec" stroke-width="2"/>
       <circle cx="180" cy="188" r="146" fill="none" stroke="rgba(176,137,104,.35)" stroke-width="1"/>
       ${items}
-      <circle cx="180" cy="188" r="104" fill="url(#msbCore)" stroke="rgba(201,171,125,.4)"/>
+      <circle cx="180" cy="188" r="97" fill="url(#msbCore)" stroke="rgba(201,171,125,.4)"/>
+      <ellipse cx="186" cy="503" rx="34" ry="7" fill="rgba(110,68,35,.20)"/>
+      <path d="M133 352 Q154 381 178 387 M227 352 Q206 381 182 387" fill="none" stroke="#6e4423" stroke-width="1.8"/>
       <g class="msb32-beads">${beads}</g>
-      <circle cx="180" cy="366" r="5" fill="none" stroke="#a9743f" stroke-width="2.4"/>
-      <path d="M168 372h24l-3 14h-18Z" fill="url(#msbTasselG)"/>
-      <rect x="166" y="386" width="28" height="7" rx="3.5" fill="#6e4423"/>
-      <path d="M169 393h22l13 82H156Z" fill="url(#msbTasselG)" opacity=".92"/>
-      <g class="msb32-threads" stroke="rgba(62,36,16,.5)" stroke-width="1.15" fill="none">${threads}</g>
+      <circle cx="180" cy="394" r="6" fill="none" stroke="#b8862f" stroke-width="3"/>
+      <circle cx="180" cy="394" r="6" fill="none" stroke="rgba(255,232,180,.8)" stroke-width="1" stroke-dasharray="10 28" stroke-dashoffset="6"/>
+      <path d="M171 400h18l3 9h-24Z" fill="url(#msbTasselG)"/>
+      <path d="M168 409h24l1.5 6h-27Z" fill="#8a5a2b"/>
+      <path d="M166.5 415h27l1 6h-29Z" fill="url(#msbTasselG)"/>
+      <path d="M168 421h24l8.5 72q-20.5 9-41 0Z" fill="url(#msbTasselG)"/>
+      <g class="msb32-threads" stroke-width="1.1" fill="none">${threads}</g>
      </svg>
      <span class="msb31-center msb32-center">
       <span class="msb31-countlabel">${esc(L("count"))}</span>

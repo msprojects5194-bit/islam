@@ -2293,3 +2293,15 @@ button.mp-mini-title{text-align:start;padding:0;width:auto}
  background:linear-gradient(90deg,transparent,#c9a876)}
 .msb32-head::before{left:2%}
 .msb32-head::after{right:2%;transform:scaleX(-1)}
+
+/* ===== v35: beads/tassel redrawn to reference, disc near full width ===== */
+.msb32{padding:8px 2px 12px}
+.msb32-stage{width:min(460px,100%);margin-top:2px}
+.msb32-disc{aspect-ratio:360/512}
+.msb32-center{inset:0 0 30% 0}
+.msb32 .msb31-title{font-size:58px}
+.msb32-actions{margin-top:-148px;padding:0 14px}
+.msb32-tasbih{margin-top:34px}
+@media (max-width:380px){.msb32 .msb31-title{font-size:46px}.msb32-actions{margin-top:-128px}}
+
+.msb32{max-width:100%;margin:0 -6px}
