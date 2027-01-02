@@ -215,17 +215,21 @@ function viewHome(v){document.body.classList.add("home");setTitle("إسلام");
   <div class="clock"><div class="clock-row" dir="ltr"><span class="ampm" id="clockAmpm"></span><div class="time" id="clockTime"></div><span class="ampm ampm-ghost" aria-hidden="true"></span></div>
   <div class="date" id="clockDate"></div></div>
  </div>
- <div class="widget prayer-card" id="wPrayer" role="button" tabindex="0" aria-label="${L("nextPrayer")}">
-  <div class="prayer-info">
-   <h3>${L("nextPrayer")}</h3>
-   <div class="big" id="wPrayerName"></div>
-   <div class="prayer-time" id="wPrayerTime"></div>
-   <div class="count-label">${L("after")}</div>
+ <div class="widget prayer-card prayer-card-v37" id="wPrayer" role="button" tabindex="0" aria-label="${L("nextPrayer")}">
+  <img class="prayer-mosque-img" src="prayer-mosque.png" alt="" aria-hidden="true">
+  <div class="prayer-side">
+   <button class="today-btn" id="wToday">‹ ${L("todayTimes")}</button>
+  </div>
+  <div class="prayer-count-wrap">
    <div class="count" id="wCount" dir="ltr"></div>
    <div class="count-units" dir="ltr"><span>${L("hour")}</span><span>${L("minute")}</span><span>${L("second")}</span></div>
-   <button class="today-btn" id="wToday">‹ ${L("todayTimes")} ›</button>
   </div>
-  <div class="prayer-art">${MOSQUE_SVG}</div>
+  <div class="prayer-info">
+   <div class="prayer-city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#f7ead2"/></svg><span>${esc(S.loc.state||"")}</span></div>
+   <h3>${L("nextPrayer")}</h3>
+   <div class="big" id="wPrayerName"></div>
+   <div class="prayer-time"><span id="wPrayerTime"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+  </div>
  </div>
  <div class="radial" id="homeGrid">
   <svg class="radial-orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -1650,7 +1654,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
       <circle cx="180" cy="188" r="146" fill="none" stroke="rgba(176,137,104,.35)" stroke-width="1"/>
       ${items}
       <circle cx="180" cy="188" r="97" fill="url(#msbCore)" stroke="rgba(201,171,125,.4)"/>
-      <g class="msb31-tassel"><image href="misbaha-tassel.png" x="126" y="338" width="108" height="176" preserveAspectRatio="xMidYMin meet"/></g>
+      <g class="msb31-tassel"><image href="misbaha-tassel.png" x="138" y="340" width="84" height="133" preserveAspectRatio="xMidYMin meet"/></g>
      </svg>
      <span class="msb31-center msb32-center">
       <span class="msb31-countlabel">${esc(L("count"))}</span>

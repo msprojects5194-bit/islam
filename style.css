@@ -2310,3 +2310,79 @@ button.mp-mini-title{text-align:start;padding:0;width:auto}
 .msb31-svg .msb31-tassel{position:static;left:auto;bottom:auto;width:auto;height:auto;transform:none;transform-origin:180px 345px}
 .msb31-svg .msb31-tassel.sway{animation:msbSwaySvg .5s var(--ease)}
 @keyframes msbSwaySvg{0%{transform:rotate(0)}30%{transform:rotate(2.2deg)}65%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+
+/* ===== v37: next-prayer card 1 Sand Bronze, reference-matched ===== */
+.prayer-card-v37{position:relative;display:flex;align-items:stretch;gap:4px;padding:10px 12px;margin:8px 0;
+ min-height:118px;border-radius:22px;overflow:hidden;color:#5a3e22;cursor:pointer;
+ background:
+  radial-gradient(120% 150% at 88% -20%,#fffaf0 0%,transparent 55%),
+  radial-gradient(90% 120% at 8% 115%,#e8c493 0%,transparent 60%),
+  linear-gradient(115deg,#f3e2c4 0%,#fbf3e2 38%,#f6e8cf 68%,#ecd3a8 100%);
+ box-shadow:0 10px 24px rgba(122,84,50,.22),inset 0 1px 0 #fffdf6,inset 0 0 0 1px rgba(176,137,104,.45);
+ font-family:"Amiri",serif}
+.prayer-card-v37::before{content:"";position:absolute;inset:auto -10% -46% 30%;height:70%;border-radius:50%;
+ background:linear-gradient(100deg,transparent 30%,rgba(176,116,58,.35) 62%,rgba(138,90,51,.75));pointer-events:none}
+.prayer-card-v37::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background:radial-gradient(circle at 96% 12%,rgba(255,255,255,.9),transparent 34%)}
+.prayer-mosque-img{position:absolute;left:0;bottom:16px;width:27%;max-width:118px;height:auto;z-index:0;pointer-events:none}
+.prayer-card-v37>*{position:relative;z-index:1}
+.prayer-side{flex:0 0 25%;display:flex;align-items:flex-end;justify-content:flex-start;padding-bottom:2px}
+.prayer-card-v37 .today-btn{margin:0;min-height:30px;padding:5px 12px;border:0;border-radius:999px;
+ background:linear-gradient(135deg,#b07a45,#8a5a33);color:#fff8ea;font-family:"Amiri",serif;
+ font-size:13.5px;font-weight:700;box-shadow:0 4px 10px rgba(110,68,35,.35);white-space:nowrap}
+.prayer-count-wrap{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.prayer-card-v37 .count{display:flex;align-items:center;gap:3px;margin:0;font-size:27px;font-weight:800;color:#8a5a33;
+ font-family:system-ui,sans-serif;letter-spacing:.5px}
+.prayer-card-v37 .count .nf{width:1.55em;height:1.72em;border-radius:.32em;overflow:hidden;
+ background:linear-gradient(180deg,#fffdf6,#fbf1dc);border:1.5px solid #c9a876;
+ box-shadow:0 3px 8px rgba(122,84,50,.18),inset 0 1px 0 #fff}
+.prayer-card-v37 .count .nf-col{padding-top:.22em}
+.prayer-card-v37 .count .nf-ch{font-size:.82em;color:#8a5a33}
+.prayer-card-v37 .count-units{display:flex;width:100%;max-width:150px;margin-top:3px;font-size:11.5px;color:#6e4c2a}
+.prayer-card-v37 .count-units span{flex:1;text-align:center}
+.prayer-info{flex:0 0 31%;display:flex;flex-direction:column;align-items:flex-end;text-align:end;justify-content:center;min-width:0}
+.prayer-city{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;
+ background:rgba(255,250,238,.75);border:1px solid rgba(201,168,118,.65);color:#8a5a33;
+ font-size:13px;font-weight:700;line-height:1.5;max-width:100%}
+.prayer-city svg{width:13px;height:13px;flex:0 0 auto}
+.prayer-city span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prayer-card-v37 h3{margin:5px 0 0;font-size:12.5px;font-weight:700;color:#7a5c3a}
+.prayer-card-v37 .big{margin:0;font-size:25px;line-height:1.25;font-weight:700;color:#4a2f16;white-space:nowrap}
+.prayer-time{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;color:#8a5a33}
+.prayer-time svg{width:16px;height:16px}
+@media (max-width:380px){
+ .prayer-card-v37{min-height:108px;padding:8px 9px}
+ .prayer-card-v37 .count{font-size:22px}
+ .prayer-card-v37 .big{font-size:21px}
+ .prayer-card-v37 .today-btn{font-size:12px;padding:4px 9px}
+ .prayer-mosque-img{width:24%}}
+/* v37 misbaha: same icon size, no overlap with tasbih button */
+.msb32-tasbih{margin-top:10px;position:relative;z-index:2}
+.msb32-actions{margin-top:-132px}
+@media (max-width:380px){.msb32-actions{margin-top:-116px}}
+.prayer-card-v37{direction:ltr}
+.prayer-card-v37 .prayer-info{direction:rtl}
+.prayer-card-v37 .today-btn{direction:rtl}
+.prayer-card-v37 .count{font-size:23px;gap:2px}
+.prayer-card-v37 .count .nf{width:.8em;height:1.78em;border-radius:.3em}
+.prayer-card-v37 .count .nf-ch{font-size:.7em}
+.prayer-count-wrap{flex:1.25 1 0}
+.prayer-side{flex:.85 1 0}
+.prayer-info{flex:1.05 1 0}
+.prayer-card-v37 .big{font-size:23px}
+.prayer-card-v37{display:grid;grid-template-columns:84px 1fr 112px;align-items:stretch}
+.prayer-side,.prayer-count-wrap,.prayer-info{min-width:0}
+.prayer-card-v37 .count{font-size:20px}
+.prayer-card-v37 .big{font-size:20px}
+.prayer-city{font-size:12px;padding:1px 8px}
+.prayer-card-v37 h3{font-size:11.5px}
+.prayer-time{font-size:13.5px}
+.prayer-card-v37 .today-btn{font-size:12px;padding:4px 8px}
+.prayer-mosque-img{width:92px;bottom:34px}
+.prayer-mosque-img{grid-column:1;grid-row:1}
+.prayer-side{grid-column:1;grid-row:1}
+.prayer-count-wrap{grid-column:2;grid-row:1}
+.prayer-info{grid-column:3;grid-row:1}
+.prayer-mosque-img{width:88px;bottom:30px;left:2px}
+.msb32-tasbih{margin-top:24px}
+.msb32-actions{margin-top:-118px}
