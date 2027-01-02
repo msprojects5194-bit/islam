@@ -216,13 +216,14 @@ function viewHome(v){document.body.classList.add("home");setTitle("إسلام");
   <div class="date" id="clockDate"></div></div>
  </div>
  <div class="widget prayer-card prayer-card-v37" id="wPrayer" role="button" tabindex="0" aria-label="${L("nextPrayer")}">
-  <img class="prayer-mosque-img" src="prayer-mosque.png" alt="" aria-hidden="true">
+  
   <div class="prayer-side">
    <button class="today-btn" id="wToday">‹ ${L("todayTimes")}</button>
   </div>
-  <div class="prayer-count-wrap">
-   <div class="count" id="wCount" dir="ltr"></div>
-   <div class="count-units" dir="ltr"><span>${L("hour")}</span><span>${L("minute")}</span><span>${L("second")}</span></div>
+  <div class="prayer-count-wrap" dir="ltr">
+   <div class="count-unit"><div class="count-box" id="wCountH">00</div><span>${L("hour")}</span></div><i class="count-colon">:</i>
+   <div class="count-unit"><div class="count-box" id="wCountM">00</div><span>${L("minute")}</span></div><i class="count-colon">:</i>
+   <div class="count-unit"><div class="count-box" id="wCountS">00</div><span>${L("second")}</span></div>
   </div>
   <div class="prayer-info">
    <div class="prayer-city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#f7ead2"/></svg><span>${esc(S.loc.state||"")}</span></div>
@@ -249,11 +250,13 @@ function viewHome(v){document.body.classList.add("home");setTitle("إسلام");
    try{$("#clockDate").textContent=new Intl.DateTimeFormat(S.lang==="ar"?"ar-SA-u-ca-islamic-umalqura":S.lang+"-u-ca-islamic-umalqura",{timeZone:S.loc.tz,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now)
      +" · "+S.loc.state}catch(e){}}
   const n=nextPrayer();
-  const pn=$("#wPrayerName"),pt=$("#wPrayerTime"),c=$("#wCount");
+  const pn=$("#wPrayerName"),pt=$("#wPrayerTime");
   if(pn)pn.textContent=S.lang==="ar"?"صلاة "+L(PRAYERS[n.idx]):L(PRAYERS[n.idx]);
   if(pt)pt.textContent=fmtTime(n.mins);
-  if(c){const s=Math.max(0,n.remain);
-   flowNum(c,String(Math.floor(s/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"))}
+  {const s=Math.max(0,n.remain),ch=$("#wCountH"),cm=$("#wCountM"),cs=$("#wCountS");
+   if(ch)ch.textContent=String(Math.floor(s/3600)).padStart(2,"0");
+   if(cm)cm.textContent=String(Math.floor(s%3600/60)).padStart(2,"0");
+   if(cs)cs.textContent=String(s%60).padStart(2,"0")}
   checkAdhan(n)};
  tick();every(1000,tick);
  const goPrayer=()=>go("prayer");
