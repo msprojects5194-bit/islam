@@ -1289,3 +1289,64 @@ body.home #view{padding-top:calc(6px + env(safe-area-inset-top))}
 .adh-play{width:44px;height:44px}
 .adh-listen-btns button{padding:6px}
 .adh-up-item .t,.adh-up-item .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- v27 floating dock: merge of designs 3+5, smaller than screen ---- */
+#dock{bottom:14px;height:68px;width:min(440px,calc(100% - 36px))}
+#dock .bar{border-radius:26px;overflow:hidden;
+ background:
+  radial-gradient(circle at 18% 30%,rgba(212,175,55,.16) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 62% 70%,rgba(212,175,55,.13) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 84% 26%,rgba(212,175,55,.15) 0 1.5px,transparent 2.5px),
+  linear-gradient(135deg,var(--primary) 0%,color-mix(in srgb,var(--deep,#06382a) 72%,#000) 55%,#000 100%);
+ background-size:34px 34px,34px 34px,34px 34px,100% 100%;
+ border:1px solid var(--accent,#c9a227);
+ box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--accent,#c9a227) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+#dock .bar::after{content:"";position:absolute;top:0;bottom:0;left:30%;width:32%;
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.14),transparent);
+ transform:skewX(-18deg);pointer-events:none}
+#dock svg.bump{display:none}
+#dock .capsule{position:absolute;top:6px;width:56px;height:56px;border-radius:20px;
+ background:linear-gradient(135deg,rgba(255,217,138,.22),rgba(201,162,39,.08));
+ border:1px solid var(--accent,#c9a227);
+ box-shadow:0 0 16px color-mix(in srgb,var(--accent,#c9a227) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+ transition:left .42s cubic-bezier(.65,0,.35,1);pointer-events:none}
+#dock .items{position:relative;z-index:1;padding:4px 6px}
+#dock button{color:#fff;font-size:11px;gap:2px}
+#dock button svg{width:24px;height:24px}
+#dock button.active{color:var(--accentLight,#ffd98a)}
+#dock button.active svg{transform:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent,#c9a227) 80%,transparent))}
+#view{padding-bottom:104px}
+@media (prefers-reduced-motion:reduce){#dock .capsule{transition:none}}
+
+/* ---- v27 radial sections: example 4 Sand Bronze ---- */
+.radial{position:relative;height:352px;margin:2px 0 6px;border-radius:28px;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 0%,#f7efdd 0%,#e8dcc3 55%,#dcc7a4 100%);
+ border:1px solid color-mix(in srgb,var(--accent,#b08968) 55%,#b08968);
+ box-shadow:0 16px 36px rgba(90,64,32,.28),inset 0 1px 0 rgba(255,255,255,.8)}
+.radial::before,.radial::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;
+ border:1px solid rgba(176,137,104,.5);transform:translate(-50%,-50%)}
+.radial::before{width:82%;height:80%}
+.radial::after{width:56%;height:55%;border-color:rgba(176,137,104,.35)}
+.radial-callig{position:absolute;top:8px;left:0;right:0;text-align:center;color:rgba(122,84,50,.5);
+ font-size:17px;font-weight:700;letter-spacing:.5px;pointer-events:none}
+.radial-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+ width:122px;height:122px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ background:radial-gradient(circle at 35% 28%,#c49a6c,#8a5a33 62%,#6e4423);
+ color:#fdf6e7;border:3px double rgba(253,246,231,.85);
+ box-shadow:0 14px 30px rgba(110,68,35,.45),0 0 0 6px rgba(176,137,104,.28),inset 0 2px 6px rgba(255,255,255,.35)}
+.radial-center svg{width:30px;height:30px}
+.radial-center b{font-size:19px;line-height:1.15}
+.radial-center small{font-size:10.5px;opacity:.9}
+.radial-item{position:absolute;z-index:2;transform:translate(-50%,-50%);width:66px;
+ display:flex;flex-direction:column;align-items:center;gap:2px;color:#6e4f2e}
+.radial-circle{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 28%,#fffdf6,#f3e7cf);
+ border:1.5px solid #b08968;color:#8a5a33;
+ box-shadow:0 8px 18px rgba(110,68,35,.28),inset 0 1px 0 #fff}
+.radial-circle svg{width:23px;height:23px}
+.radial-label{font-size:10px;font-weight:800;line-height:1.15;text-align:center;max-width:68px}
+.radial-item.dragging{z-index:5}
+.radial-item.dragging .radial-circle{box-shadow:0 14px 28px rgba(110,68,35,.45)}
+@media (max-width:360px){.radial{height:330px}.radial-center{width:108px;height:108px}.radial-circle{width:46px;height:46px}}
+.radial .appicon{background:none;border:0;box-shadow:none;padding:0}
+.radial-center.appicon{background:radial-gradient(circle at 35% 28%,#c49a6c,#8a5a33 62%,#6e4423)}
