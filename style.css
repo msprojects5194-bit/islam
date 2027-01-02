@@ -128,7 +128,6 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .qrow:disabled{color:var(--muted);opacity:.6}
 .qrow .grow{flex:1}
 #toast{position:fixed;bottom:190px;left:50%;transform:translateX(-50%);z-index:120;background:#17251f;color:#fff;padding:12px 20px;border-radius:16px;font-weight:700;max-width:calc(100% - 40px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-.misbaha{width:210px;height:210px;border-radius:50%;margin:24px auto;background:radial-gradient(circle at 35% 30%,var(--bg2),var(--deep));color:#fff;display:grid;place-items:center;font-size:56px;font-weight:900;box-shadow:0 20px 44px rgba(0,0,0,.25)}
 .chk{width:24px;height:24px;accent-color:var(--primary);flex:none}
 .empty{text-align:center;padding:44px 20px;color:var(--muted)}
 @media (max-width:380px){.grid{gap:12px 6px}.appicon .tile{width:56px;height:56px}.clock .time{font-size:48px}}
@@ -1773,3 +1772,203 @@ input.chk.dlchk{width:22px;height:22px;accent-color:#8a5a33;flex:none}
 .drawer-item{padding:6px 15px}
 .drawer-foot{margin-top:9px}
 .drawer-dua{padding:8px 10px;font-size:15.5px}
+
+/* ===== misbaha design 31: Calligraphy Circular Text (cream / brown) ===== */
+.msb31{position:relative;overflow:hidden;max-width:520px;margin:0 auto;color:#4a2c14;
+ display:flex;flex-direction:column;min-height:calc(100dvh - 168px);
+ background:linear-gradient(180deg,#fdfaf2 0%,#f8f0de 55%,#fbf6ea 100%);
+ border:1px solid #e7dbc4;border-radius:28px;padding:16px 16px 14px;
+ box-shadow:0 18px 42px rgba(110,68,35,.16),inset 0 1px 0 #fff}
+.msb31::before{content:"";position:absolute;inset:7px;border:1px solid rgba(176,137,104,.35);
+ border-radius:22px;pointer-events:none;z-index:0}
+.msb31-flourish{position:absolute;width:104px;height:104px;opacity:.8;pointer-events:none;z-index:0}
+.msb31-flourish.tr{top:4px;right:4px}
+.msb31-flourish.bl{left:0;bottom:122px;width:96px;height:96px;transform:scale(-1,-1)}
+.msb31-flourish.br{right:0;bottom:122px;width:96px;height:96px;transform:scaleY(-1)}
+.msb31-settings{position:absolute;top:16px;left:16px;z-index:3;width:46px;height:46px;border-radius:50%;
+ background:#fffdf8;color:#4a2c14;border:1px solid #eee0c8;display:grid;place-items:center;
+ box-shadow:0 8px 20px rgba(90,58,30,.18)}
+.msb31-settings svg{width:26px;height:26px}
+.msb31-title{position:relative;z-index:1;margin:2px 58px 0;text-align:center;
+ font-family:"Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
+ font-size:38px;font-weight:700;line-height:1.4;color:#4a2c14;overflow-wrap:anywhere}
+.msb31-stage{position:relative;width:min(420px,100%);margin:auto}
+.msb31-circle{display:block;width:100%;aspect-ratio:1;border-radius:50%;position:relative;z-index:1;cursor:pointer;
+ background:radial-gradient(circle at 50% 42%,#fffdf6 0%,#faf1de 72%,#f5ead2 100%);
+ box-shadow:inset 0 0 0 1px rgba(201,171,125,.35),0 14px 34px rgba(110,68,35,.14)}
+.msb31-svg{position:absolute;inset:0;width:100%;height:100%}
+.msb31-outer{fill:none;stroke:#c9ab7d;stroke-width:1.2}
+.msb31-innerline{fill:none;stroke:#d8c39c;stroke-width:1}
+.msb31-circ{font-family:"Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
+ font-weight:700;fill:#5a3a1e}
+.msb31-diamond path{fill:#fbf6ea;stroke:#a67c52;stroke-width:1.2}
+.msb31-diamond circle{fill:#a67c52}
+.msb31-track{fill:none;stroke:#e6d7bd;stroke-width:7}
+.msb31-arc{fill:none;stroke:#7a4a21;stroke-width:7;stroke-linecap:round;
+ transition:stroke-dasharray .35s var(--ease)}
+.msb31-innerorn{fill:none;stroke:#b08968;stroke-width:1.4;stroke-linecap:round;opacity:.85}
+.msb31-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.msb31-countline{display:flex;align-items:baseline;justify-content:center;gap:9px;direction:ltr}
+.msb31-num{font-family:Georgia,"Times New Roman",serif;font-size:88px;line-height:1;color:#4a2c14;
+ font-variant-numeric:tabular-nums}
+.msb31-num[data-len="4"]{font-size:68px}
+.msb31-num[data-len="5"]{font-size:54px}
+.msb31-num[data-len="6"]{font-size:44px}
+.msb31-of{font-family:Georgia,"Times New Roman",serif;font-size:21px;color:#7a5a38}
+.msb31-countlabel{margin-top:8px;font-family:"Amiri","Noto Naskh Arabic",serif;
+ font-size:18px;color:#5d4126}
+.msb31-tassel{position:absolute;left:50%;bottom:-102px;transform:translateX(-50%);
+ width:62px;height:118px;z-index:0;pointer-events:none;transform-origin:50% 0;
+ filter:drop-shadow(0 6px 8px rgba(90,58,30,.3))}
+.msb31-tassel.sway{animation:msbSway .5s var(--ease)}
+@keyframes msbSway{0%{transform:translateX(-50%) rotate(0)}30%{transform:translateX(-50%) rotate(-4deg)}
+ 65%{transform:translateX(-50%) rotate(3deg)}100%{transform:translateX(-50%) rotate(0)}}
+.msb31-actions{position:relative;z-index:1;display:flex;align-items:flex-start;
+ justify-content:space-between;gap:14px;margin-top:62px;padding:0 2px}
+.msb31-side{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex:none}
+.msb31-side span{font-size:14.5px;color:#4a2c14}
+.msb31-round{position:relative;width:58px;height:58px;border-radius:50%;background:#fffdf8;color:#4a2c14;
+ border:1px solid #eee0c8;display:grid;place-items:center;box-shadow:0 8px 20px rgba(90,58,30,.18)}
+.msb31-round svg{width:27px;height:27px}
+.msb31-round.off{opacity:.55}
+.msb31-round.off::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:2px;
+ background:#7a4a21;transform:rotate(-38deg);border-radius:2px}
+.msb31-tasbih{flex:1;max-width:250px;height:58px;border-radius:999px;padding:0 28px;
+ background:linear-gradient(180deg,#6b3f1d,#472712);color:#fff8ec;
+ font-family:"Amiri","Noto Naskh Arabic",serif;font-size:22px;font-weight:700;
+ box-shadow:0 14px 28px rgba(71,39,18,.35),inset 0 1px 0 rgba(255,248,236,.35)}
+.msb31-dots{position:relative;z-index:1;display:flex;justify-content:center;gap:2px;margin-top:8px}
+.msb31-dot{width:26px;height:24px;display:grid;place-items:center}
+.msb31-dot i{width:8px;height:8px;border-radius:50%;background:#d9c8a8;transition:transform .2s,background .2s}
+.msb31-dot.on i{background:#7a4a21;transform:scale(1.35)}
+.msb31-settings:focus-visible,.msb31-round:focus-visible,.msb31-tasbih:focus-visible,
+.msb31-dot:focus-visible,.msb31-circle:focus-visible{outline:3px solid rgba(176,137,104,.85);outline-offset:2px}
+/* settings sheet (design 31 palette inside the shared modal) */
+#modalCard:has(.msb31-sheet){background:#fdfaf2}
+.msb31-sheet{position:relative;color:#4a2c14}
+.msb31-sheet h3{color:#4a2c14;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:25px}
+.msb31-sheet-label{font-weight:800;margin:14px 0 2px;color:#5d3a1a}
+.msb31-sheet .chip{background:#f3e8d2;color:#5d3a1a}
+.msb31-sheet .chip.on{background:#5a3418;color:#fff8ec}
+.msb31-sheet .search{background:#fffdf6;border-color:#e0cfa9;color:#4a2c14}
+.msb31-total{display:flex;justify-content:space-between;align-items:center;margin-top:16px;
+ padding:13px 16px;background:#f7efdd;border:1px solid #e7dbc4;border-radius:16px;font-size:17px}
+.msb31-total b{font-family:Georgia,"Times New Roman",serif;font-size:23px;color:#472712}
+.msb31-close{position:absolute;top:-4px;inset-inline-end:0;width:36px;height:36px;border-radius:50%;
+ background:#f3e8d2;color:#5d3a1a;font-size:15px;display:grid;place-items:center}
+@media (max-width:380px){.msb31-title{font-size:31px}.msb31-num{font-size:76px}
+ .msb31-num[data-len="4"]{font-size:60px}.msb31-flourish{width:86px;height:86px}}
+@media (prefers-reduced-motion:reduce){.msb31-arc{transition:none}.msb31-tassel.sway{animation:none}}
+
+/* ===== v29: player = design 1 Andalusian Teal, exactly =====
+   Whole card is a pointed mihrab arch (SVG frame), double gold border,
+   Border Beam travelling the arch outline, faint Andalusian pattern. */
+.mp-card,.mp-mini{background:none;border:0;box-shadow:none;color:#f7efdb}
+.mp-card{position:relative;margin-top:4px;padding:34px 36px 15px;border-radius:0;
+ max-height:none;overflow:visible;text-align:center}
+.mp-card::before,.mp-card::after,.mp-mini::before{content:none}
+.mp-frame{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+ filter:drop-shadow(0 22px 34px rgba(2,32,30,.5))}
+.mp-beam{stroke-dasharray:13 87;animation:mpBeam 5.5s linear infinite;
+ filter:drop-shadow(0 0 5px rgba(246,196,83,.95))}
+@keyframes mpBeam{to{stroke-dashoffset:-100}}
+.mp-titles,.mp-wave,.mp-prog,.mp-times,.mp-controls,.mp-seqrow{position:relative;z-index:2}
+.mp-star{width:50px;height:50px;display:block;margin:0 auto}
+.mp-surah-sm{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:21px;font-weight:700;
+ color:#f3d98b;line-height:1.5;margin-top:2px}
+.mp-ayah-line{white-space:nowrap;font-size:13px;font-weight:700;color:rgba(247,239,219,.88);margin-top:1px}
+.mp-surah{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:43px;font-weight:700;
+ color:#fff;line-height:1.45;margin-top:4px;white-space:normal;
+ text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.mp-reciter{font-size:16.5px;font-weight:700;color:#e9dcbc;margin-top:1px}
+.mp-ornament{display:flex;align-items:center;gap:8px;width:196px;max-width:72%;
+ margin:9px auto 0;color:#d9b45c}
+.mp-ornament i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d9b45c)}
+.mp-ornament i:last-child{background:linear-gradient(90deg,#d9b45c,transparent)}
+.mp-ornament b{font-size:9px}
+.mp-status{display:none}
+.mp-status.show{display:inline-flex;align-items:center;gap:6px;margin-top:7px;
+ padding:3px 12px;border-radius:999px;font-size:11.5px;font-weight:800;
+ color:#ffeec2;background:rgba(3,32,29,.55);border:1px solid rgba(217,180,92,.55)}
+.mp-status.show::before{content:"";width:7px;height:7px;border-radius:50%;
+ background:#f6c453;box-shadow:0 0 8px rgba(246,196,83,.9)}
+.mp-status.err{color:#ffb4ab;border-color:rgba(255,107,94,.6)}
+.mp-status.err::before{background:#ff6b5e;box-shadow:none}
+.mp-wave{height:56px;margin:12px 0 0;gap:2.5px;background:none}
+.mp-wave>i{background:linear-gradient(180deg,rgba(247,239,219,.62),rgba(217,180,92,.34))}
+.mp-wave>i.on{background:linear-gradient(180deg,#ffeec2,#d9a83c);
+ box-shadow:0 0 9px rgba(246,196,83,.65)}
+.mp-card .mp-wave-head{display:none}
+.mp-prog{position:relative;height:24px;margin:4px 2px 0;cursor:pointer;touch-action:none}
+.mp-prog:focus-visible{outline:2px solid #f3d98b;outline-offset:2px;border-radius:8px}
+.mp-prog-track{position:absolute;left:0;right:0;top:50%;height:2.5px;transform:translateY(-50%);
+ border-radius:99px;background:rgba(247,239,219,.28);overflow:hidden}
+.mp-prog-fill{display:block;height:100%;width:0;border-radius:99px;
+ background:linear-gradient(90deg,#d9a83c,#ffe9a8)}
+.mp-prog-knob{position:absolute;top:50%;left:0;width:11px;height:11px;pointer-events:none;
+ transform:translate(-50%,-50%) rotate(45deg);background:#04302d;
+ border:2px solid #f3d98b;box-shadow:0 0 10px rgba(246,196,83,.85)}
+.mp-times{display:flex;justify-content:space-between;direction:ltr;margin-top:0;
+ padding:0 2px;font-size:14.5px;font-weight:700;color:#f7efdb;
+ font-variant-numeric:tabular-nums}
+.mp-controls{display:flex;align-items:center;justify-content:space-between;
+ gap:6px;margin-top:9px;padding:0 2px}
+.mp-controls .mp-btn{background:none;border:0;box-shadow:none;backdrop-filter:none;
+ width:50px;height:56px;color:#f7efdb;border-radius:16px}
+.mp-controls .mp-btn svg{width:27px;height:27px}
+.mp-controls .mp-nav svg{fill:currentColor}
+.mp-controls .mp-mode{opacity:.92}
+.mp-controls .mp-mode.on{color:#f3d98b;opacity:1}
+.mp-controls .mp-mode i{position:absolute;top:2px;right:2px;min-width:18px;height:18px;
+ padding:0 4px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#ffeec2,#d9a83c);
+ color:#4a3200;font-size:10.5px;font-style:normal;font-weight:900;
+ display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.mp-controls .mp-play{width:74px;height:74px;border-radius:50%;color:#ffeec2;
+ background:radial-gradient(circle at 50% 38%,#07524c,#032b28 78%);
+ border:2.5px solid #e8c877;
+ box-shadow:0 0 0 5px rgba(246,196,83,.14),0 0 26px rgba(246,196,83,.55),
+  inset 0 0 18px rgba(246,196,83,.22)}
+.mp-controls .mp-play svg{width:31px;height:31px}
+.mp-card.is-playing .mp-play{animation:mpRing 2.1s ease-out infinite}
+@keyframes mpRing{0%{box-shadow:0 0 0 5px rgba(246,196,83,.22),0 0 26px rgba(246,196,83,.6),inset 0 0 18px rgba(246,196,83,.22)}
+ 70%{box-shadow:0 0 0 15px rgba(246,196,83,0),0 0 26px rgba(246,196,83,.45),inset 0 0 18px rgba(246,196,83,.22)}
+ 100%{box-shadow:0 0 0 5px rgba(246,196,83,0),0 0 26px rgba(246,196,83,.45),inset 0 0 18px rgba(246,196,83,.22)}}
+.mp-seqrow{display:flex;align-items:center;justify-content:center;gap:9px;
+ margin:11px auto 0;padding:4px 10px;color:#f7efdb;font-size:14.5px;font-weight:700}
+.mp-seqrow svg{width:19px;height:19px;color:#e9dcbc}
+.mp-seqrow:not(.on){opacity:.55}
+.mp-dots{display:inline-flex;gap:6px}
+.mp-dots i{width:7px;height:7px;border-radius:50%;background:rgba(247,239,219,.35)}
+.mp-dots i.on{background:#f6c453;box-shadow:0 0 8px rgba(246,196,83,.9)}
+.mp-ghost{width:34px;height:34px;background:rgba(3,32,29,.35);color:#f3d98b;
+ border:1px solid rgba(217,180,92,.5);backdrop-filter:blur(8px)}
+.mp-ghost svg{width:17px;height:17px}
+.mp-min{top:118px;inset-inline-start:37px}
+.mp-menu{top:118px;inset-inline-end:37px}
+/* minimized: same Andalusian Teal identity, shallow arch peak */
+.mp-mini{position:relative;overflow:visible;border-radius:0;
+ padding:36px 20px 14px 18px;gap:10px}
+[dir=ltr] .mp-mini{padding:36px 18px 14px 20px}
+.mp-mini-main,.mp-mini .mp-play-sm,.mp-mini .mp-ghost{position:relative;z-index:2}
+.mp-mini-title{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:19px;
+ font-weight:700;color:#fff}
+.mp-mini-sub{color:#e9dcbc;font-size:12px}
+.mp-wave-mini{height:27px;margin-top:5px}
+.mp-mini .mp-wave-head{width:12px;height:12px;background:#fff3cf;
+ border:2px solid #d9a83c;box-shadow:0 0 12px rgba(246,196,83,.9)}
+.mp-play-sm{width:50px;height:50px;border-radius:50%;color:#ffeec2;
+ background:radial-gradient(circle at 50% 38%,#07524c,#032b28 78%);
+ border:2.5px solid #e8c877;
+ box-shadow:0 0 20px rgba(246,196,83,.5),inset 0 0 14px rgba(246,196,83,.22)}
+.mp-play-sm svg{width:24px;height:24px}
+@media (max-width:380px){
+ .mp-card{padding:30px 28px 13px}
+ .mp-surah{font-size:37px}.mp-star{width:44px;height:44px}
+ .mp-wave{height:48px}
+ .mp-controls .mp-play{width:66px;height:66px}
+ .mp-controls .mp-btn{width:44px}
+ .mp-min{inset-inline-start:30px}.mp-menu{inset-inline-end:30px}}
+@media (prefers-reduced-motion:reduce){
+ .mp-beam,.mp-card.is-playing .mp-play{animation:none}}
+
+.mp-mini-main{padding-inline-end:8px}
