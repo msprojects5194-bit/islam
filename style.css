@@ -1995,3 +1995,37 @@ input.chk.dlchk{width:22px;height:22px;accent-color:#8a5a33;flex:none}
 .mushaf.tools-hidden .tj-legend{opacity:0;pointer-events:none}
 .mushaf .tj-leg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mushaf .tj-leg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+/* ===== v31: surah name under the ayah line, tappable surah list =====
+   Player font lives in one variable so the upcoming 20-font choice
+   swaps --player-font only. */
+:root{--player-font:"Amiri","Noto Naskh Arabic",serif}
+.mp-surah,.mp-mini-title{font-family:var(--player-font)}
+.mp-ayah-line{margin-top:10px;font-size:14px}
+button.mp-surah-btn{background:none;border:0;cursor:pointer;display:block;
+ width:100%;text-align:center;padding:2px 8px 6px;border-radius:16px}
+button.mp-surah-btn:active{background:rgba(246,196,83,.14)}
+button.mp-surah-btn:focus-visible{outline:2px solid #f3d98b;outline-offset:2px}
+.mp-chev{font-size:.52em;color:#f3d98b;vertical-align:middle}
+button.mp-mini-title{text-align:start;padding:0;width:auto}
+.ps-list{max-height:56vh;overflow-y:auto;margin-top:10px;padding-inline-end:2px}
+.ps-row.on{background:#f3e7c3;border-radius:14px}
+.ps-row.on .t{color:#7a4a21;font-weight:900}
+
+/* v31: expanded player slightly smaller (after surah-under-ayah) */
+.mp-card{padding:24px 32px 11px}
+.mp-star{width:40px;height:40px}
+.mp-ayah-line{margin-top:7px}
+.mp-surah{font-size:34px}
+.mp-reciter{font-size:15px}
+.mp-ornament{margin-top:6px}
+.mp-wave{height:44px;margin-top:8px}
+.mp-controls{margin-top:5px}
+.mp-controls .mp-play{width:64px;height:64px;flex:none}
+.mp-controls .mp-btn{height:50px}
+.mp-seqrow{margin-top:7px}
+@media (max-width:380px){.mp-card{padding:21px 24px 10px}.mp-surah{font-size:30px}
+ .mp-wave{height:40px}.mp-controls .mp-play{width:58px;height:58px;flex:none}}
+
+.mp-controls button.mp-play{height:64px}
+@media (max-width:380px){.mp-controls button.mp-play{height:58px}}
