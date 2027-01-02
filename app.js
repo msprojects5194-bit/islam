@@ -103,6 +103,8 @@ const ICONS={
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',
  dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
  gauge:'<path d="M4 19a9 9 0 1 1 16 0"/><path d="M12 15l4-5.5"/><circle cx="12" cy="15" r="1.5"/>',
+ bookmark:'<path d="M7 3.5h10V21l-5-3.6L7 21z"/>',
+ heart:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
  names:'<path d="M12.0,3.2L14.0,7.2L18.2,5.8L16.8,10.0L20.8,12.0L16.8,14.0L18.2,18.2L14.0,16.8L12.0,20.8L10.0,16.8L5.8,18.2L7.2,14.0L3.2,12.0L7.2,10.0L5.8,5.8L10.0,7.2Z"/><circle cx="12" cy="12" r="2.6"/>' };
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
 const SECTIONS=[["quran"],["adhkar"],["prayer"],["hadith"],["names"],["live"],["misbaha"],["tafsir"],["translation"],["stories"],["downloads"],["sources"],["settings"]];
@@ -724,33 +726,26 @@ function enableWaveSeek(w){
    pointed mihrab arch, double gold frame, Border Beam travelling along the
    arch outline, faint Andalusian pattern, gold star, no separate dome. */
 function mpFrame(mini){
- const p=mini
-  ?"M200 6C162 23 94 29 56 39 29 46 12 56 10 74v28q0 20 24 20h332q24 0 24-20V74c-2-18-19-28-46-35C306 29 238 23 200 6Z"
-  :"M200 7C178 34 112 45 78 71 54 89 43 108 41 133 39.5 152 11 160 10 192v282q0 36 36 36h308q36 0 36-36V192c-1-32-29.5-40-31-59-2-25-13-44-37-62C288 45 222 34 200 7Z";
- const pi=mini
-  ?"M200 15c-34 15-98 21-140 30C36 50 20 59 18 75v26q0 13 17 13h330q17 0 17-13V75c-2-16-18-25-42-30C298 36 234 30 200 15Z"
-  :"M200 20C182 43 120 53 88 77 66 93 55 110 53 134 51.7 150 21 158 20 192v280q0 28 28 28h304q28 0 28-28V192c-1-34-31.7-42-33-58-2-24-13-41-35-57C280 53 218 43 200 20Z";
- return `<svg class="mp-frame" viewBox="0 0 400 ${mini?128:517}" preserveAspectRatio="none" aria-hidden="true">
+ if(mini)return `<svg class="mp-frame" viewBox="0 0 400 128" preserveAspectRatio="none" aria-hidden="true">
+  <rect x="1.5" y="1.5" width="397" height="125" rx="26" fill="#fffdf8" stroke="#0b6b4f" stroke-width="2"/>
+  <rect x="8" y="8" width="384" height="112" rx="21" fill="none" stroke="#c9b99b" stroke-width="1"/></svg>`;
+ return `<svg class="mp-frame" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
  <defs>
-  <linearGradient id="mpTeal" x1="0" y1="0" x2="0" y2="1">
-   <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fdfaf2"/>
-   <stop offset="1" stop-color="#f7f1e2"/></linearGradient>
-  <radialGradient id="mpApex" cx=".5" cy="0" r=".75">
-   <stop offset="0" stop-color="#0b6b4f" stop-opacity=".10"/>
-   <stop offset="1" stop-color="#0b6b4f" stop-opacity="0"/></radialGradient>
-  <pattern id="mpAndalus" width="76" height="76" patternUnits="userSpaceOnUse">
-   <g fill="none" stroke="#0b6b4f" stroke-opacity=".13" stroke-width="1">
-   <path d="M38 4 72 38 38 72 4 38Z"/><path d="M38 20 56 38 38 56 20 38Z"/>
-   <path d="M0 0 20 20M76 0 56 20M76 76 56 56M0 76 20 56"/>
-   <circle cx="38" cy="38" r="5"/></g></pattern>
+  <pattern id="mpGirih" width="22" height="22" patternUnits="userSpaceOnUse">
+   <g fill="none" stroke="#0b6b4f" stroke-opacity=".16" stroke-width=".8">
+   <path d="M11 1 21 11 11 21 1 11Z"/><circle cx="11" cy="11" r="1.8"/><path d="M0 0 5 5M22 0 17 5M22 22 17 17M0 22 5 17"/></g></pattern>
+  <clipPath id="mpCardClip"><rect x="1.5" y="1.5" width="397" height="557" rx="30"/></clipPath>
  </defs>
- <path d="${p}" fill="url(#mpTeal)"/>
- <path d="${p}" fill="url(#mpAndalus)"/>
- <path d="${p}" fill="url(#mpApex)"/>
- <path d="${p}" fill="none" stroke="#0b6b4f" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
- <path d="${pi}" fill="none" stroke="#c9b99b" stroke-opacity=".9" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
- <path class="mp-beam" d="${p}" pathLength="100" fill="none" stroke="#2f9e73"
-  stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+ <g clip-path="url(#mpCardClip)">
+  <rect width="400" height="560" fill="#fffdf8"/>
+  <rect width="400" height="300" fill="url(#mpGirih)"/>
+  <path d="M200 12C184 36 118 44 88 62 64 76 52 92 51 112 50 128 36 134 35 154 34 172 44 180 44 198v362H356V198c0-18 10-26 9-44-1-20-15-26-16-42-1-20-13-36-37-50C282 44 216 36 200 12Z" fill="#fffefb"/>
+ </g>
+ <rect x="1.5" y="1.5" width="397" height="557" rx="30" fill="none" stroke="#d8cfba" stroke-width="1.6"/>
+ <path d="M200 12C184 36 118 44 88 62 64 76 52 92 51 112 50 128 36 134 35 154 34 172 44 180 44 198v96" fill="none" stroke="#0b6b4f" stroke-width="3.4" stroke-linecap="round"/>
+ <path d="M200 12C216 36 282 44 312 62c24 14 36 30 37 50 1 16 15 22 16 42 1 18-9 26-9 44v96" fill="none" stroke="#0b6b4f" stroke-width="3.4" stroke-linecap="round"/>
+ <path d="M200 19C186 41 124 49 96 66 74 79 63 94 62 113 61 128 48 134 47 153 46 170 55 178 55 196v92" fill="none" stroke="#c9a86a" stroke-width="1.1" stroke-linecap="round"/>
+ <path d="M200 19C214 41 276 49 304 66c22 13 33 28 34 47 1 15 14 21 15 40 1 17-9 25-9 43v92" fill="none" stroke="#c9a86a" stroke-width="1.1" stroke-linecap="round"/>
 </svg>`}
 const MP_STAR=`<svg class="mp-star" viewBox="0 0 64 64" aria-hidden="true">
  <g fill="rgba(11,107,79,.07)" stroke="#0b6b4f" stroke-width="1.7" stroke-linejoin="round">
@@ -787,44 +782,51 @@ function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[
   syncWave(frac);syncPlayButtons();
   return}
  bot.className="mbot";
- bot.innerHTML=`<div class="mp-card" id="mCard">${mpFrame(false)}
-  <button class="mp-btn mp-ghost mp-min" id="mMinimize" title="${L("minimizePlayer")}" aria-label="${L("minimizePlayer")}">${icon("chevronDown")}</button>
-  <button class="mp-btn mp-ghost mp-menu" id="mPlayerMenu" title="${L("settings")}" aria-label="${L("settings")}">${icon("dots")}</button>
-  <div class="mp-titles">
-    ${MP_STAR}
-    <div class="mp-ayah-line">${L("ayah")} <span id="mAyahNum">${ayahN}</span></div>
-    <button class="mp-surah mp-surah-btn" id="mSurahPick" title="${L("chooseSurah")}" aria-label="${L("chooseSurah")}">${L("surah")} ${esc(surahName)} <span class="mp-chev" aria-hidden="true">▾</span></button>
-    <div class="mp-reciter">${esc(r?.name||"")}</div>
-    <div class="mp-ornament" aria-hidden="true"><i></i><b>◆</b><i></i></div>
-    <div class="mp-status" id="mStatus" role="status"></div>
+ const ayahText=quranMeta[surahN-1]?.ayahs?.[ayahN-1]||"";const ayahCls=ayahText.length>220?" xl":ayahText.length>130?" lg":"";
+ const favKey="favSurah"+surahN;
+ bot.innerHTML=`<div class="mp-card mp33" id="mCard">${mpFrame(false)}
+  <div class="mp33-top">
+   <button class="mp33-plain" id="mBookmark" title="${L("bookmark")}" aria-label="${L("bookmark")}">${icon("bookmark")}</button>
+   <button class="mp33-plain mp33-dots" id="mPlayerMenu" title="${L("settings")}" aria-label="${L("settings")}">${icon("dots")}</button>
+   <button class="mp33-surahpill" id="mSurahPick" title="${L("chooseSurah")}" aria-label="${L("chooseSurah")}"><span>${L("surah")} ${esc(surahName)}</span><span class="mp33-book">${icon("quran")}</span></button>
   </div>
-  <div class="mp-wave" id="mWave" dir="ltr" role="slider" tabindex="0"
-   aria-label="${L("elapsedShort")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(frac*100)}">${waveBars(52,surahN)}<span class="mp-wave-head"></span></div>
-  <div class="mp-prog" id="mProg" dir="ltr" role="slider" tabindex="0"
-   aria-label="${L("elapsedShort")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(frac*100)}">
-   <span class="mp-prog-track"><span class="mp-prog-fill"></span></span><span class="mp-prog-knob"></span></div>
-  <div class="mp-times" dir="ltr">
-   <span id="mElapsed">${fmtDur(audio.currentTime)}</span>
-   <span id="mRemain">-${fmtDur((audio.duration||0)-audio.currentTime)}</span>
+  <div class="mp33-orn" aria-hidden="true"><i></i><span class="mp33-orn-swirl">~</span><b>✳</b><span class="mp33-orn-swirl">~</span><i></i></div>
+  <div class="mp33-ayah${ayahCls}" id="mAyahText" dir="rtl">${esc(ayahText)} <span class="mp33-ayahnum" id="mAyahNum">${ayahN}</span></div>
+  <div class="mp33-orn small" aria-hidden="true"><i></i><b>◆</b><i></i></div>
+  <div class="mp33-reciterrow">
+   <button class="mp33-speed" id="mSpeed" dir="ltr" aria-label="${L("settings")}">${String(playRate).replace(/\.0$/,"")}x</button>
+   <div class="mp33-reciterbox">
+     <div class="mp-reciter">${esc(r?.name||"")}</div>
+     <div class="mp33-murattal"><span class="mp33-eq" aria-hidden="true"><i></i><i></i><i></i></span>${esc(r?.moshaf||"")}</div>
+     <div class="mp-status" id="mStatus" role="status"></div>
+   </div>
+   <div class="mp33-avatar" aria-hidden="true">${icon("headphones")}</div>
   </div>
-  <div class="mp-controls" dir="ltr">
-   <button class="mp-btn mp-mode ${S.repeat?"on":""}" id="mRepeat" title="${L("repeat")}" aria-label="${L("repeat")}" aria-pressed="${S.repeat>0}">${icon("repeatLoop")}${S.repeat?`<i>${S.repeat===1?"1":"∞"}</i>`:""}</button>
-   <button class="mp-btn mp-nav" id="mPrevSurah" title="${L("prev")}" aria-label="${L("prev")}">${icon("prev")}</button>
-   <button class="mp-btn mp-play" id="mPlay" aria-label="${L(audio.paused?"play":"pause")}">${icon(playIcon)}</button>
-   <button class="mp-btn mp-nav" id="mNextSurah" title="${L("next")}" aria-label="${L("next")}">${icon("next")}</button>
-   <button class="mp-btn mp-mode ${S.seq?"on":""}" id="mSeq" title="${L("sequential")}" aria-label="${L("sequential")}" aria-pressed="${!!S.seq}">${icon("menu")}</button>
+  <div class="mp-wave mp33-wave" id="mWave" dir="ltr" role="slider" tabindex="0"
+   aria-label="${L("elapsedShort")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(frac*100)}">${waveBars(26,surahN)}<span class="mp-wave-head"></span></div>
+  <div class="mp-times mp33-times" dir="ltr">
+   <span id="mElapsed">${fmtDur(audio.currentTime)}</span><span class="mp33-dash" aria-hidden="true"></span>
+   <span id="mRemain">${fmtDur((audio.duration||0)-audio.currentTime)}</span>
   </div>
-  <button class="mp-seqrow ${S.seq?"on":""}" id="mSeqRow" dir="ltr" aria-pressed="${!!S.seq}"
-   title="${L("sequential")}" aria-label="${L("sequential")}">
-   <span class="mp-dots" aria-hidden="true"><i class="${S.seq?"on":""}"></i><i></i><i></i></span>
-   <span>${L("sequential")}</span>${icon("sequential")}</button>
+  <div class="mp33-controls" dir="ltr">
+   <button class="mp33-seek" id="mBack10" aria-label="-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 9a8 8 0 1 1-.6 6"/><path d="M4 4v5h5"/></svg><b>10</b></button>
+   <button class="mp-btn mp-play mp33-play" id="mPlay" aria-label="${L(audio.paused?"play":"pause")}">${icon(playIcon)}</button>
+   <button class="mp33-seek" id="mFwd10" aria-label="+10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M19.5 9a8 8 0 1 0 .6 6"/><path d="M20 4v5h-5"/></svg><b>10</b></button>
+  </div>
+  <div class="mp33-bottombar" dir="ltr">
+   <button id="mDownload" title="${L("download")}" aria-label="${L("download")}">${icon("downloads")}</button>
+   <button id="mRepeat" class="${S.repeat?"on":""}" title="${L("repeat")}" aria-label="${L("repeat")}" aria-pressed="${S.repeat>0}">${icon("repeatLoop")}${S.repeat?`<i>${S.repeat===1?"1":"∞"}</i>`:""}</button>
+   <button id="mSeq" class="${S.seq?"on":""}" title="${L("sequential")}" aria-label="${L("sequential")}" aria-pressed="${!!S.seq}">${icon("sequential")}</button>
+   <button id="mFav" class="${store.get(favKey,false)?"on":""}" title="${L("saved")}" aria-label="${L("saved")}" aria-pressed="${!!store.get(favKey,false)}">${icon("heart")}</button>
+  </div>
+  <button class="mp33-min" id="mMinimize" title="${L("minimizePlayer")}" aria-label="${L("minimizePlayer")}">${icon("chevronDown")}</button>
  </div>`;
  const openPlayerMenu=()=>{
   modal(`<h3>${L("surah")} ${esc(surahName)}</h3>
   <p class="muted">${esc(r?.moshaf||"")} · ${L("juz")} ${info.juz} · ${L("page")} ${mushafState.page}</p>
   <button class="qrow" id="pmShare"><span class="grow">${L("share")}</span>${icon("share")}</button>
   <button class="qrow" id="pmSleep"><span class="grow">${L("sleep")}${sleepMins?" · "+sleepMins:""}</span>${icon("moon")}</button>
-  <button class="qrow" id="pmSpeed"><span class="grow" dir="ltr">${playRate.toFixed(2).replace(/0$/,"")}x</span>${icon("gauge")}</button>
+  <button class="qrow" id="pmSpeed"><span class="grow" dir="ltr">${String(playRate).replace(/\.0$/,"")}x</span>${icon("gauge")}</button>
   <button class="qrow" id="pmIndex"><span class="grow">${L("index")}</span>‹</button>`);
   $("#pmShare").onclick=async()=>{closeModal();
    const text=L("surah")+" "+surahName+" · "+(r?.name||"");
@@ -843,14 +845,16 @@ function renderMushafBar(){const bot=$("#mBot");if(!bot)return;const r=reciters[
  $("#mSurahPick").onclick=()=>playerSurahPicker(surahN);
  $("#mPlayerMenu").onclick=openPlayerMenu;
  $("#mMinimize").onclick=()=>{mushafState.minimized=true;renderMushafBar();animatePlayerIn()};
- $("#mNextSurah").onclick=()=>playSurah((curSurah||info.surah)%114+1);
- $("#mPrevSurah").onclick=()=>playSurah(((curSurah||info.surah)+112)%114+1);
+ $("#mBack10").onclick=()=>{if(audio.duration){audio.currentTime=Math.max(0,audio.currentTime-10);syncMushaf(true)}};
+ $("#mFwd10").onclick=()=>{if(audio.duration){audio.currentTime=Math.min(audio.duration,audio.currentTime+10);syncMushaf(true)}};
+ $("#mSpeed").onclick=()=>{const rates=[0.75,1,1.25,1.5,2];
+  playRate=rates[(rates.indexOf(playRate)+1)%rates.length];audio.playbackRate=playRate;renderMushafBar()};
+ $("#mBookmark").onclick=()=>{S.bookmark=mushafState.page;save();toast(L("saved"))};
+ $("#mDownload").onclick=async()=>{try{await downloadSurah(S.reciter,surahN);toast(L("downloaded"))}catch(e){toast(L("error"))}};
  $("#mRepeat").onclick=()=>{S.repeat=(S.repeat+1)%3;save();renderMushafBar()};
- const toggleSeq=()=>{S.seq=!S.seq;save();renderMushafBar()};
- $("#mSeq").onclick=toggleSeq;
- $("#mSeqRow").onclick=toggleSeq;
+ $("#mSeq").onclick=()=>{S.seq=!S.seq;save();renderMushafBar()};
+ $("#mFav").onclick=()=>{const k="favSurah"+surahN;store.set(k,!store.get(k,false));renderMushafBar()};
  enableWaveSeek($("#mWave"));
- enableWaveSeek($("#mProg"));
  syncWave(frac);
  syncPlayButtons()}
 /* v31: tapping the surah name in the player opens the 114-surah
@@ -926,6 +930,8 @@ function syncMushaf(force){if(!mushafState.open||!mushafState.boxes)return;
   document.querySelectorAll(".tj-ayah.tj-hl").forEach(e=>e.classList.remove("tj-hl"));
   mushafState.hl=null;return}
  const an=$("#mAyahNum");if(an&&ca.surah===curSurah)an.textContent=ca.ayah;
+ const at=$("#mAyahText");if(at&&ca.surah===curSurah&&at.dataset.a!=String(ca.ayah)){at.dataset.a=ca.ayah;
+  at.innerHTML=esc(quranMeta[ca.surah-1]?.ayahs?.[ca.ayah-1]||"")+' <span class="mp33-ayahnum" id="mAyahNum">'+ca.ayah+"</span>"}
  let lo=1,hi=604,targetPage=1;
  while(lo<=hi){const mid=(lo+hi)>>1;const[s,a]=mushafState.meta.pages[mid-1];
   if(s<ca.surah||(s===ca.surah&&a<=ca.ayah)){targetPage=mid;lo=mid+1}else hi=mid-1}
@@ -1537,12 +1543,22 @@ function viewMisbaha(v){setTitle(L("misbaha"));
   <path d="M62 82c14-9 32-10 46-3-11 7-27 9-40 6" stroke-width="1.5" opacity=".8"/>
   <circle cx="98" cy="64" r="2.2" fill="#a67c52" stroke="none"/></svg>`;
  const circText=()=>{const len=[...phrase].length;
-  const reps=Math.max(3,Math.min(12,Math.round(760/((len+3)*10.5))));
-  const fs=Math.max(12,Math.min(25,760/(reps*(len+3)*0.42)));
+  // v33: repetitions sized to fit their arc segment (long adhkar
+  // get fewer, smaller repetitions) and pulled inside the progress
+  // ring so they never overlap it; lower-half text is flipped
+  // upright so it stays readable.
+  const R=122,circ=2*Math.PI*R;
+  let reps=Math.max(3,Math.min(12,Math.round(circ/((len+2)*9))));
+  let fs=Math.min(24,(circ/reps-14)/(len*0.52));
+  fs=Math.max(11,Math.min(24,fs));
   const items=Array.from({length:reps},(_,i)=>{
-   const a=(i*360/reps).toFixed(1),b=((i+0.5)*360/reps).toFixed(1);
-   return `<text class="msb31-circ" font-size="${fs.toFixed(1)}" text-anchor="middle" transform="rotate(${a} 180 188)"><tspan x="180" y="58">${esc(phrase)}</tspan></text>`
-    +`<text class="msb32-star" font-size="11" text-anchor="middle" transform="rotate(${b} 180 188)"><tspan x="180" y="56">✦</tspan></text>`}).join("");
+   const a=i*360/reps,rad=a*Math.PI/180;
+   const x=180+R*Math.sin(rad),y=188-R*Math.cos(rad);
+   const rot=(a>90&&a<270)?a-180:a;
+   const b=(i+0.5)*360/reps,brad=b*Math.PI/180;
+   const bx=180+R*Math.sin(brad),by=188-R*Math.cos(brad);
+   return `<text class="msb31-circ" font-size="${fs.toFixed(1)}" text-anchor="middle" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})"><tspan x="0" y="${(fs*0.36).toFixed(1)}">${esc(phrase)}</tspan></text>`
+    +`<text class="msb32-star" font-size="11" text-anchor="middle" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})"><tspan x="0" y="4">✦</tspan></text>`}).join("");
   return{items}};
  const sync=pop=>{const num=v.querySelector("#mNum"),arc=v.querySelector("#mArc");
   if(!num||!arc){draw();return}
@@ -1581,7 +1597,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
      <path d="M3 8h9M16 8h5M3 16h5M12 16h9"/><circle cx="14" cy="8" r="2.2" fill="#fff"/><circle cx="10" cy="16" r="2.2" fill="#fff"/></svg></button>
    <div class="msb32-head">
-    <h2 class="msb31-title" dir="rtl">${esc(phrase)}</h2>
+    <h2 class="msb31-title" dir="rtl" style="font-size:${phrase.length<=14?52:phrase.length<=24?36:28}px">${esc(phrase)}</h2>
     <div class="msb32-divider" aria-hidden="true"><i></i><b>◆</b><i></i></div>
     <div class="msb32-sub" dir="rtl">✦ ${esc(L("tasbihSub"))} ✦</div>
    </div>
@@ -1653,7 +1669,7 @@ function viewMisbaha(v){setTitle(L("misbaha"));
      <span>${esc(L("vibration"))}</span>
     </div>
    </div>
-   <button class="msb31-tasbih msb32-tasbih" id="mTasbih">${esc(L("tasbih"))}</button>
+   <button class="msb31-tasbih msb32-tasbih" id="mTasbih"><span>${esc(L("tasbih"))}</span><span class="msb33-beads" aria-hidden="true">${icon("misbaha")}</span></button>
    <div class="msb31-dots msb32-dots" dir="ltr">${phrases.map((p,i)=>
     `<button class="msb31-dot ${i===idx?"on":""}" data-i="${i}" aria-label="${esc(p)}"><i></i></button>`).join("")}</div>
   </div>`;
