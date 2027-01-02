@@ -912,3 +912,380 @@ body.home{background:
  .live-countbar::before,.live-audio-card::before,.live-dot,.live-wave.playing i{animation:none}
  .live-pane,.live-pane video,.live-swap svg,.live-switch,.live-switch i{transition:none}}
 .live-bigplay[hidden],.live-swap[hidden]{display:none}
+
+/* ===== v26: no top header anywhere; compact one-screen layouts (390x844) ===== */
+#topbar{display:none!important}
+#view{padding:calc(52px + env(safe-area-inset-top)) 14px 96px}
+body.home #view{padding:calc(10px + env(safe-area-inset-top)) 14px 92px}
+#floatNav{position:fixed;top:calc(8px + env(safe-area-inset-top));inset-inline:0;z-index:60;
+ display:flex;justify-content:space-between;padding:0 12px;pointer-events:none;
+ width:min(560px,100%);margin-inline:auto;left:0;right:0}
+#floatNav[hidden]{display:none}
+#floatNav .iconbtn{pointer-events:auto;width:38px;height:38px;border-radius:50%;font-size:17px;
+ color:var(--primary);background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(255,255,255,.52));
+ backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+ border:1px solid color-mix(in srgb,var(--accentLight) 70%,transparent);
+ box-shadow:0 10px 24px rgba(0,0,0,.16),inset 0 1px 0 #fff}
+#floatNav #backBtn{font-size:24px}
+[dir=ltr] #floatNav #backBtn{transform:scaleX(-1)}
+/* compact glass dock */
+#dock{bottom:10px;height:62px;width:min(520px,calc(100% - 24px))}
+#dock .bar{border-radius:24px}
+#dock button{font-size:10.5px;gap:2px}
+#dock button svg{width:22px;height:22px}
+#dock svg.bump{top:-13px;width:76px;height:24px}
+
+/* ---- home: everything on one 390x844 screen ---- */
+.home-toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.home-top-start{display:flex;gap:8px}
+.home-round{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+ color:var(--accentLight);background:rgba(0,0,0,.22);
+ border:1px solid color-mix(in srgb,var(--accentLight) 55%,transparent);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.home-round svg{width:19px;height:19px}
+.home-round i{position:absolute;top:7px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%;
+ background:var(--accent);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.home-capsule{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+ color:#fff;font-size:12px;font-weight:800;letter-spacing:.4px;background:rgba(0,0,0,.22);
+ border:1px solid color-mix(in srgb,var(--accentLight) 55%,transparent);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.home-capsule svg{width:17px;height:17px;color:var(--accentLight)}
+.home-hero{text-align:start}
+.home-title{justify-content:flex-start;margin:0;padding-inline-start:44px;line-height:1.15}
+.home-title span{font-size:clamp(48px,15vw,62px)}
+.home-title .spark{width:17px;height:17px}
+.clock{margin-top:0}
+.clock-row{gap:8px}
+.ampm{width:36px;height:36px;font-size:15px}
+.clock .time{font-size:clamp(30px,9vw,40px);gap:4px}
+.clock .time .nf{width:.8em;height:1.34em}
+.clock .date{margin-top:7px;padding:0;background:none;border:0;backdrop-filter:none;
+ font-size:13px;font-weight:700;color:rgba(255,255,255,.92);text-align:center}
+.widget{margin:10px 0}
+.prayer-card{padding:13px 16px;border-radius:26px;gap:6px}
+.prayer-card h3{font-size:12.5px}
+.prayer-card .big{font-size:26px;line-height:1.2}
+.prayer-time{display:inline-block;font-size:14px;margin-inline-start:2px}
+.count-label{display:inline-block;font-size:11.5px;margin:2px 0 0 6px}
+.prayer-card .count{font-size:22px;margin-top:2px;white-space:nowrap}
+.prayer-card .count .nf{width:.78em;height:1.32em}
+.count-units{width:150px;font-size:10px;margin-top:2px}
+.today-btn{margin-top:8px;min-height:36px;padding:7px 20px;font-size:13.5px}
+.prayer-art{flex:0 0 34%}
+.wrow{gap:10px}
+.adhkar-w{padding:10px 12px 9px;border-radius:22px}
+.adhkar-ic{width:34px;height:34px}
+.adhkar-ic svg{width:19px;height:19px}
+.adhkar-w h3{font-size:16px;margin:5px 0 1px}
+.adhkar-w p{font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adhkar-chev{font-size:19px;inset-inline-end:9px}
+.read-strip{padding:8px 14px;border-radius:20px;margin:10px 0 0}
+.read-ic{width:36px;height:36px}.read-ic svg{width:19px;height:19px}
+.read-strip h3{font-size:12px}.read-strip .big{font-size:16px}
+.grid{gap:8px;margin:10px 0 0}
+.appicon{padding:9px 2px 7px;border-radius:19px;font-size:11.5px;gap:4px;line-height:1.35}
+.appicon .tile svg{width:23px;height:23px}
+
+/* ---- adhkar: compact, upcoming visible ---- */
+.adh-tabs{margin:0 0 10px;padding:4px}
+.adh-tabs button{padding:8px 2px;font-size:13.5px}
+.adh-ptabs{margin:0 0 10px}
+.adh-ptabs button{padding:8px 2px 7px}
+.adh-head{gap:12px;margin:0 2px 10px}
+.adh-ring{width:66px}
+.adh-ring svg{width:62px;height:62px}
+.adh-ring-txt{inset:0 0 12px}
+.adh-ring-txt b{font-size:19px}.adh-ring-txt b small{font-size:12px}
+.adh-ring-txt span{font-size:11px}
+.adh-ring-cap{font-size:10.5px;margin-top:-6px}
+.adh-title{font-size:clamp(25px,7.4vw,32px);gap:8px}
+.adh-title-ic{width:36px;height:36px}.adh-title-ic svg{width:20px;height:20px}
+.adh-sub{font-size:12.5px;margin-top:2px}
+.adh-card{padding:13px 16px 12px;border-radius:26px}
+.adh-card-top{margin-bottom:4px}
+.adh-cur-badge{padding:4px 11px;font-size:12px}
+.adh-pos{padding:3px 10px;font-size:12px}
+.adh-txt{font-size:clamp(19px,5.6vw,24px);line-height:1.95}
+.adh-repeat{margin:6px auto 2px;font-size:12.5px}
+.adh-counter-row{gap:16px;margin:8px 0 2px}
+.adh-counter{width:104px;height:104px}
+.adh-count-num{font-size:40px}
+.adh-counter small{font-size:13px}
+.adh-step{width:42px;height:42px;font-size:22px}
+.adh-tap-row{margin-top:5px;gap:9px}
+.adh-tap-hint{font-size:12.5px}
+.adh-reset{width:32px;height:32px}.adh-reset svg{width:16px;height:16px}
+.adh-meta{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.adh-meta-cell{padding:8px 10px;border-radius:16px;gap:7px;min-width:0}
+.adh-meta-cell b{font-size:12px;margin-bottom:1px}
+.adh-meta-cell span span{font-size:12px;line-height:1.6;display:-webkit-box;
+ -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.adh-meta-ic{width:30px;height:30px}.adh-meta-ic svg{width:16px;height:16px}
+.adh-navrow{margin:8px 0 0}
+.adh-navrow .btn{padding:7px 22px;font-size:13.5px}
+.adh-listen{margin:10px 0 2px;padding:12px 14px 11px;border-radius:24px}
+.adh-listen-ic{width:36px;height:36px}.adh-listen-ic svg{width:19px;height:19px}
+.adh-listen-titles b{font-size:15.5px}
+.adh-listen-titles small{font-size:11.5px}
+.adh-times span{font-size:14px}.adh-times small{font-size:11px}
+.adh-wave{height:34px;margin:7px 2px 2px}
+.adh-listen-ctrl{gap:14px;margin-top:4px}
+.adh-rate{width:40px;height:40px;font-size:12.5px}
+.adh-nav{width:44px;height:44px}.adh-nav svg{width:20px;height:20px}
+.adh-play{width:54px;height:54px}.adh-play svg{width:24px;height:24px}
+.adh-listen-btns{gap:9px;margin-top:10px}
+.adh-listen-btns button{padding:9px 6px;font-size:13px;border-radius:15px}
+.adh-up-head{margin:12px 2px 5px}
+.adh-up-head h3{font-size:17px}
+.adh-up-item{padding:9px 12px;margin:6px 0;border-radius:18px;gap:10px}
+.adh-up-ic{width:36px;height:36px}.adh-up-ic svg{width:18px;height:18px}
+.adh-up-item .t{font-size:14.5px;line-height:1.55}
+.adh-up-item .s{font-size:12px;line-height:1.5}
+.adh-up-count{padding:4px 10px;font-size:12px}
+.adh-allch{margin-top:12px;padding:11px 14px}
+
+/* ---- mushaf: near-full page, floating tools, player <=52% ---- */
+.mushaf{background:#111}
+.mushaf .mtop{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline:0;z-index:5;
+ background:none;padding:0 12px;pointer-events:none}
+.mushaf .mtop .round{pointer-events:auto;width:38px;height:38px;font-size:20px;color:var(--primary);
+ background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.55));
+ backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+ border:1px solid color-mix(in srgb,var(--accentLight) 70%,transparent);
+ box-shadow:0 10px 24px rgba(0,0,0,.2),inset 0 1px 0 #fff}
+[dir=ltr] .mushaf #mBack{transform:scaleX(-1)}
+.mushaf .mtop .grow{flex:none;margin-inline:auto;padding:7px 16px;border-radius:999px;
+ font-size:13.5px;color:var(--heading);background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.55));
+ backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+ border:1px solid color-mix(in srgb,var(--accentLight) 70%,transparent);
+ box-shadow:0 10px 24px rgba(0,0,0,.16),inset 0 1px 0 #fff;white-space:nowrap}
+.mushaf .pagewrap{flex:1}
+.mushaf .mbot{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.mushaf .mtop,.mushaf .mbot{transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.mushaf.tools-hidden .mtop{opacity:0;transform:translateY(-14px);pointer-events:none}
+.mushaf.tools-hidden .mbot{opacity:0;transform:translateY(18px);pointer-events:none}
+.mp-card{margin-top:30px;padding:46px 18px 13px;border-radius:30px;max-height:52dvh;overflow:visible}
+.mp-arch{width:122px;height:82px;top:-30px}
+.mp-arch .mosque-art{width:66px;max-height:44px}
+.mp-arch-chip{font-size:10.5px;padding:3px 10px}
+.mp-min{top:11px;inset-inline-start:11px;width:40px;height:40px}
+.mp-surah{font-size:26px;line-height:1.3}
+.mp-ornament{margin:4px auto 2px}
+.mp-sub{font-size:13.5px}
+.mp-status{margin-top:3px;min-height:0;font-size:11px}
+.mp-wave{height:44px;margin:7px 2px 0}
+.mp-times{margin-top:0}
+.mp-time-col{font-size:15px}
+.mp-time-col small{font-size:10px}
+.mp-controls{gap:13px;margin-top:8px}
+.mp-play{width:60px;height:60px}
+.mp-nav{width:46px;height:46px}
+.mp-mode{width:42px;height:42px}
+.mp-mini{padding:9px 10px 9px 16px;border-radius:22px}
+.mp-wave-mini{height:20px;margin-top:5px}
+.mp-play-sm{width:46px;height:46px}
+
+/* ---- live: one title, sound digits, no overlaps ---- */
+.live-head{margin:0 0 9px}
+.live-head h2{font-size:clamp(28px,8vw,36px);line-height:1.3}
+.live-head p{font-size:12.5px;margin-top:0}
+.live-countbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+ gap:10px;padding:10px 14px;border-radius:20px;margin-bottom:10px}
+.live-count-txt{min-width:0}
+.live-count-txt small{font-size:11.5px}
+.live-count-txt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-count-num{direction:ltr;text-align:center;min-width:0}
+#liveCount{font-size:24px;line-height:1.1;letter-spacing:0;white-space:nowrap;
+ display:flex;align-items:center;justify-content:center;gap:1px}
+#liveCount .nf{width:.6em;height:1em;overflow:hidden;flex:none}
+#liveCount .nf-ch{flex:none}
+.live-count-lbl{gap:0;font-size:10px}
+.live-count-lbl span{flex:1;text-align:center}
+.live-count-moon{width:38px;height:38px}
+.live-count-moon svg{width:20px;height:20px}
+.live-split{gap:8px}
+.live-pane{border-radius:22px;aspect-ratio:16/7.8}
+.live-split.has-focus .live-pane.focused{aspect-ratio:16/8.6}
+.live-split.has-focus .live-pane.dimmed{aspect-ratio:16/4.4}
+.live-split.audio-only .live-pane{aspect-ratio:16/4}
+.livebadge{top:9px;inset-inline-start:9px;padding:4px 10px;font-size:11.5px;border-radius:9px}
+.live-focus-btn{top:9px;inset-inline-end:9px;padding:7px}
+.live-pane-name{bottom:9px;inset-inline-start:13px;max-width:56%}
+.live-pane-name h3{font-size:19px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-pane-name p{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-audio-chip{bottom:9px;inset-inline-end:9px;padding:6px 10px;font-size:11.5px;max-width:40%}
+.live-audio-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-chip svg{width:15px;height:15px;flex:none}
+.live-swap{width:52px;height:52px;z-index:7}
+.live-swap svg{width:24px;height:24px}
+.live-bigplay{gap:8px}
+.live-bigplay span{width:56px;height:56px}
+.live-bigplay span svg{width:25px;height:25px}
+.live-bigplay small{font-size:11.5px;padding:5px 12px;max-width:78%;text-align:center;line-height:1.6}
+.live-split-note{font-size:12px;margin:8px 4px 0}
+.live-audio-card{margin-top:10px;padding:13px 14px;border-radius:24px}
+.live-audio-ic{width:42px;height:42px;border-radius:14px}
+.live-audio-ic svg{width:22px;height:22px}
+.live-audio-top h3{font-size:16.5px}
+.live-audio-top p{font-size:12px}
+.live-saver-pill{padding:5px 10px;font-size:11px}
+.live-wave{height:38px;margin:9px 2px 2px}
+.live-audio-chan{font-size:12.5px}
+.live-audio-ctrl{gap:18px;margin-top:8px}
+.live-audio-play{width:56px;height:56px}
+.live-audio-play svg{width:26px;height:26px}
+.live-glass-btn{width:46px;height:46px}
+.live-glass-btn svg{width:20px;height:20px}
+.live-glass-btn small{bottom:-15px}
+.live-screenoff{margin-top:22px;padding:10px 12px;border-radius:17px}
+.live-screenoff b{font-size:13.5px}
+.live-screenoff small{font-size:11px;line-height:1.55}
+.live-screenoff-moon{width:36px;height:36px}
+.live-cards{gap:10px;margin-top:12px}
+.live-card{min-height:0;padding:12px 12px 11px;border-radius:20px}
+.live-card-txt b{font-size:16.5px;line-height:1.4}
+.live-card-txt small{font-size:11.5px}
+.live-card-art .mosque-art{width:76px}
+.live-card-sound{top:9px;inset-inline-end:9px;width:30px;height:30px}
+.live-card-sound svg{width:15px;height:15px}
+.live-card-live{margin-top:8px;padding:3px 9px;font-size:10.5px}
+.live-ctrls{margin:24px 0 4px;gap:9px}
+.live-ctrls .ctrl{width:48px;height:48px}
+.live-ctrls .ctrl svg{width:20px;height:20px}
+.live-qcard{margin-top:20px;padding:13px 16px}
+.live-qcard h3{font-size:16px;margin-bottom:4px}
+@media (max-width:380px){
+ .home-title{padding-inline-start:30px}
+ .prayer-card .count{font-size:20px}.count-units{width:138px}
+ .adh-counter{width:96px;height:96px}.adh-count-num{font-size:36px}
+ .mp-controls{gap:9px}.mp-play{width:56px;height:56px}.mp-nav{width:43px;height:43px}.mp-mode{width:40px;height:40px}
+ #liveCount{font-size:21px}.live-pane-name h3{font-size:17px}}
+
+/* ===== v26b: fit 390x844 (home grid + adhkar listen/upcoming), live source ===== */
+/* ---- home: 13 sections in 4 rows above the dock, no continue strip ---- */
+body.home #view{padding-top:calc(6px + env(safe-area-inset-top))}
+.home-round{width:34px;height:34px}.home-round svg{width:17px;height:17px}
+.home-capsule{padding:6px 12px;font-size:11.5px}
+.home-title span{font-size:clamp(42px,12.5vw,50px)}
+.home-title{line-height:1.08}
+.clock .time{font-size:clamp(27px,8vw,33px)}
+.clock .time .nf{height:1.3em}
+.ampm{width:32px;height:32px;font-size:14px}
+.clock .date{margin-top:4px;font-size:12.5px}
+.widget{margin:8px 0}
+.prayer-card{padding:11px 14px;border-radius:24px}
+.prayer-card h3{font-size:11.5px}
+.prayer-card .big{font-size:23px;line-height:1.18}
+.prayer-time{font-size:13px}
+.prayer-card .count{font-size:20px}
+.count-units{width:140px;font-size:9.5px}
+.today-btn{margin-top:6px;min-height:31px;padding:5px 17px;font-size:12.5px}
+.prayer-art{flex-basis:30%}
+.adhkar-w{padding:8px 10px 7px;border-radius:20px}
+.adhkar-ic{width:30px;height:30px}.adhkar-ic svg{width:17px;height:17px}
+.adhkar-w h3{font-size:15px;margin:4px 0 0}
+.adhkar-w p{font-size:11px;line-height:1.45}
+.grid{gap:7px;margin-top:8px}
+.appicon{height:54px;padding:6px 2px 5px;border-radius:17px;font-size:11px;gap:3px;line-height:1.25}
+.appicon .tile svg{width:20px;height:20px}
+
+/* ---- adhkar: listen card complete + first upcoming above the dock ---- */
+.adh-tabs{margin-bottom:7px}.adh-tabs button{padding:6px 2px;font-size:13px}
+.adh-ptabs{margin-bottom:7px}.adh-ptabs button{padding:6px 2px 5px}
+.adh-head{gap:10px;margin-bottom:7px}
+.adh-ring{width:54px}.adh-ring svg{width:50px;height:50px}
+.adh-ring-txt{inset:0 0 10px}
+.adh-ring-txt b{font-size:16px}.adh-ring-txt b small{font-size:11px}
+.adh-ring-txt span{font-size:10px}
+.adh-ring-cap{font-size:9.5px;margin-top:-8px}
+.adh-title{font-size:clamp(22px,6.6vw,27px);gap:7px}
+.adh-title-ic{width:31px;height:31px}.adh-title-ic svg{width:18px;height:18px}
+.adh-sub{font-size:11.5px;margin-top:1px}
+.adh-card{padding:10px 14px 9px;border-radius:24px}
+.adh-cur-badge{padding:3px 10px;font-size:11.5px}
+.adh-pos{padding:2px 9px;font-size:11.5px}
+.adh-txt{font-size:clamp(18px,5.2vw,21px);line-height:1.8}
+.adh-repeat{margin:4px auto 0;font-size:11.5px}
+.adh-counter-row{gap:14px;margin:5px 0 0}
+.adh-counter{width:84px;height:84px}
+.adh-count-num{font-size:33px}
+.adh-counter small{font-size:12px}
+.adh-step{width:38px;height:38px;font-size:20px}
+.adh-tap-row{margin-top:3px}
+.adh-tap-hint{font-size:11.5px}
+.adh-reset{width:28px;height:28px}.adh-reset svg{width:14px;height:14px}
+.adh-meta{gap:7px;margin-top:7px}
+.adh-meta-cell{padding:6px 9px;border-radius:14px;gap:6px}
+.adh-meta-cell b{font-size:11.5px}
+.adh-meta-cell span span{font-size:11.5px;line-height:1.5;-webkit-line-clamp:1}
+.adh-meta-ic{width:26px;height:26px}.adh-meta-ic svg{width:14px;height:14px}
+.adh-navrow{margin-top:6px}
+.adh-navrow .btn{padding:5px 20px;font-size:12.5px;min-height:0}
+.adh-listen{margin:7px 0 0;padding:9px 12px 8px;border-radius:22px}
+.adh-listen-ic{width:32px;height:32px}.adh-listen-ic svg{width:17px;height:17px}
+.adh-listen-titles b{font-size:14.5px}
+.adh-listen-titles small{font-size:11px}
+.adh-times span{font-size:13px}.adh-times small{font-size:10.5px}
+.adh-wave{height:22px;margin:5px 2px 0}
+.adh-listen-ctrl{gap:12px;margin-top:2px}
+.adh-rate{width:36px;height:36px;font-size:12px}
+.adh-nav{width:40px;height:40px}.adh-nav svg{width:18px;height:18px}
+.adh-play{width:47px;height:47px}.adh-play svg{width:21px;height:21px}
+.adh-listen-btns{gap:8px;margin-top:7px}
+.adh-listen-btns button{padding:7px 6px;font-size:12.5px;border-radius:13px}
+.adh-noaudio{margin-top:6px;font-size:11.5px}
+.adh-up-head{margin:9px 2px 4px}
+.adh-up-head h3{font-size:15.5px}
+.adh-up-item{padding:7px 11px;margin:5px 0;border-radius:16px}
+.adh-up-ic{width:32px;height:32px}.adh-up-ic svg{width:16px;height:16px}
+.adh-up-item .t{font-size:13.5px;line-height:1.45}
+.adh-up-item .s{font-size:11.5px;line-height:1.4}
+
+/* ---- mushaf player: arch no longer covers the surah name ---- */
+.mp-card{padding-top:58px}
+.mp-arch{width:116px;height:78px;top:-32px}
+.mp-arch .mosque-art{width:60px;max-height:40px}
+
+/* ---- live: unclipped countdown digits, play clear of swap ---- */
+#liveCount{line-height:1.15}
+#liveCount .nf{height:1.24em}
+#liveCount .nf-col{padding-top:.12em}
+.live-bigplay span{width:48px;height:48px;transform:translateY(-46px)}
+.live-bigplay span svg{width:21px;height:21px}
+
+/* ---- live source switch: official YouTube vs HLS split ---- */
+.live-src{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:6px;
+ border-radius:999px;background:color-mix(in srgb,var(--card) 82%,transparent);
+ border:1px solid var(--line)}
+.live-src button{padding:8px 6px;border-radius:999px;font-size:12.5px;font-weight:900;
+ color:var(--muted);line-height:1.35}
+.live-src button.on{color:#fff;background:linear-gradient(150deg,var(--primary),var(--deep));
+ box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 40%,transparent)}
+.live-src-note{text-align:center;color:var(--muted);font-weight:700;font-size:11.5px;
+ line-height:1.6;margin:0 4px 9px}
+.live-yt[hidden],.live-split[hidden],.live-audio-card[hidden],.live-cards[hidden],
+.live-split-note[hidden]{display:none!important}
+.live-yt-frame{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;
+ background:#000;border:1px solid color-mix(in srgb,var(--accentLight) 55%,transparent);
+ box-shadow:0 18px 44px rgba(0,0,0,.3)}
+.live-yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live-yt-chans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.live-yt-chans button{padding:9px 6px;border-radius:16px;font-size:14px;font-weight:900;
+ color:var(--heading);background:color-mix(in srgb,var(--card) 88%,transparent);
+ border:1px solid var(--line)}
+.live-yt-chans button.on{color:#fff;background:linear-gradient(150deg,var(--primary),var(--deep));
+ border-color:color-mix(in srgb,var(--accentLight) 70%,transparent)}
+.live-yt-note{text-align:center;color:var(--muted);font-weight:700;font-size:11.5px;
+ line-height:1.65;margin:8px 4px 0}
+.live-yt-mode #lcPlay,.live-yt-mode #lcMute,.live-yt-mode #lcAudio,
+.live-yt-mode #lcSleep,.live-yt-mode #lcRetry{display:none}
+/* v26b safety margins (no local render available) */
+.appicon{height:auto;min-height:54px}
+.adh-tabs button{padding:5px 2px}
+.adh-ring{width:50px}.adh-ring svg{width:46px;height:46px}
+.adh-card{padding:9px 14px 8px}
+.adh-txt{line-height:1.72}
+.adh-wave{height:18px}
+.adh-play{width:44px;height:44px}
+.adh-listen-btns button{padding:6px}
+.adh-up-item .t,.adh-up-item .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
